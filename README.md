@@ -1,0 +1,145 @@
+# Smart Autonomous Patrol Rover (ROS 2 Humble & Gazebo Classic 11)
+
+![Live 50x50m Metropolis & Floating Speed Dashboard](docs/images/metropolis_dashboard.png)
+
+An open-source **Autonomous Urban Patrol Rover** simulation package (`patrol_rover_description`) built on **ROS 2 Humble Hawksbill**, **Gazebo Classic 11**, and **Docker** on Ubuntu Linux.
+
+- **Institution:** Vietnam – Korea University of Information & Communication Technology (VKU) — Faculty of Computer Science  
+- **Class:** `24GIT1` | **Course:** Final Project – Linux OSS 2026  
+- **Instructor:** **Dr. Nguyễn Nhật Ân**  
+- **Authors:** **Nguyễn Tiến Đạt**, **Châu Anh Vũ**, **Trần Viết Lộc**, **Vũ Hải Đăng**
+
+---
+
+## Key Features
+
+1. **50m × 50m Offline SDF Urban Metropolis (`worlds/patrol_world.world`):**
+   - Instant `< 2.0 s` 100% offline startup inside Docker (zero hangs on legacy online model servers, optimized `~13.5 FPS` even on VirtualBox software OpenGL).
+   - Central fountain roundabout, 4 radial boulevards, outer ring avenues, high-rise apartments, colorful shophouses, covered bus shelter + transit bus, botanical mini park, active tower-crane construction site, roadwork traffic cones (`0.46 m`), 7 parked vehicles, and **5 dynamic walking pedestrians** (`walk.dae` paired with synchronized ODE collision hitboxes for real-time `/scan` detection).
+2. **Physically Balanced High-Speed Differential-Drive Rover (`urdf/rover.urdf.xacro`):**
+   - Analytical inertia macros, high-traction rear drive wheels (`μ = 1.5`, `35 Nm` torque, `8.0` wheel acceleration) + near-zero-friction front spherical caster (`μ = 0.001`).
+   - Recessed **91-ray planar laser scanner** (`[-0.5, +0.5]` rad, `0.05 – 8.0 m` @ `30 Hz`, mounted `8 cm` behind front bumper at `17.5 cm` elevation to eliminate `< min_range` blind-zone penetration while detecting low curbs/cones and pedestrian legs) + front RGB dashcam (`/camera/image_raw`).
+3. **Adaptive High-Speed Finite State Machine (`scripts/obstacle_avoidance.py`):**
+   - 3-state reactive patrol (`FORWARD` $\rightarrow$ `BACKING` $\rightarrow$ `TURNING` + instant `PAUSED` override) across **`0.10 – 2.00 m/s`**.
+   - **Per-ray local-neighborhood `inf`/`NaN` sanitization** + **velocity-adaptive braking envelope** $d_{\text{safe}}(v) = 0.85 + 0.58 \cdot \max(0, v - 0.50)$ + multi-layer corner/odometry anti-stuck recovery.
+4. **Dual-Mode Live Speed & FSM Controller (`scripts/speed_controller.py`):**
+   - **Always-on-Top Tkinter GUI Dashboard** (`+0.15 m/s`, `-0.15 m/s`, `Pause/Resume`, presets `0.4 / 0.65 / 1.2 / 1.8 m/s`, live FSM state & nearest obstacle readout).
+   - **Interactive Terminal Hotkey TUI (`--cli`)** (`W/+`, `S/-`, `Space`, `1-4`) + **ROS 2 Dynamic Parameters** (`patrol_speed`, `paused`).
+
+---
+
+## System Architecture & FSM Pipeline
+
+![System Architecture](docs/images/system_architecture.png)
+
+![FSM & Sanitization Pipeline](docs/images/fsm_pipeline.png)
+
+---
+
+## Repository Structure
+
+```text
+smart-autonomous-patrol-rover/          # ROS 2 package: patrol_rover_description
+├── CMakeLists.txt                      # ament_cmake build & executable install rules
+├── package.xml                         # ROS 2 Format-3 package manifest
+├── run_simulation.sh                   # 1-command Docker build & launch script (Ubuntu)
+├── docker/
+│   └── Dockerfile                      # Reproducible ROS 2 Humble + Gazebo 11 + Tkinter image
+├── launch/
+│   └── display.launch.py               # Offline GAZEBO_MODEL_PATH setup, Xacro & entity spawn
+├── urdf/
+│   └── rover.urdf.xacro                # Differential-drive rover, 8m 91-ray laser & RGB camera
+├── worlds/
+│   └── patrol_world.world              # 50m x 50m pure-SDF Metropolis & 5 dynamic pedestrians
+├── scripts/
+│   ├── obstacle_avoidance.py           # 25 Hz Velocity-Adaptive FSM & inf/NaN sanitizer
+│   └── speed_controller.py             # Floating Tkinter GUI & --cli hotkey speed controller
+└── docs/images/                        # Simulation screenshots & architecture diagrams
+```
+
+---
+
+## Quick Start Option A — 1-Command Docker Run (Recommended for Any Ubuntu / VirtualBox)
+
+Works on **any Ubuntu version (20.04 / 22.04 / 24.04 / 26.04)** with Docker installed:
+
+```bash
+git clone https://github.com/datdeptrai291/smart-autonomous-patrol-rover.git
+cd smart-autonomous-patrol-rover
+chmod +x run_simulation.sh
+./run_simulation.sh
+```
+
+Within seconds, both the **3D Gazebo 50m × 50m Metropolis** and the **Floating Speed & FSM Control Panel** will pop up on your Ubuntu desktop!
+
+---
+
+## Quick Start Option B — Standard ROS 2 Humble `colcon` Workspace (3 Terminals)
+
+If you already have an Ubuntu 22.04 environment or a running `osrf/ros:humble-desktop` container:
+
+### 1. Install Dependencies & Build Workspace
+```bash
+sudo apt-get update && sudo apt-get install -y \
+    ros-humble-gazebo-ros-pkgs \
+    ros-humble-xacro \
+    ros-humble-robot-state-publisher \
+    ros-humble-rqt-image-view \
+    python3-tk \
+    python3-colcon-common-extensions
+
+mkdir -p ~/patrol_ws/src
+cd ~/patrol_ws/src
+git clone https://github.com/datdeptrai291/smart-autonomous-patrol-rover.git patrol_rover_description
+
+chmod +x ~/patrol_ws/src/patrol_rover_description/scripts/*.py
+cd ~/patrol_ws
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source ~/patrol_ws/install/setup.bash
+```
+
+### 2. Run in 3 Terminals
+- **Terminal 1 — Launch Gazebo 50m × 50m Metropolis & Spawn Rover:**
+  ```bash
+  source /opt/ros/humble/setup.bash
+  source ~/patrol_ws/install/setup.bash
+  export LIBGL_ALWAYS_SOFTWARE=1   # Recommended inside VirtualBox / VMs without discrete GPU
+  ros2 launch patrol_rover_description display.launch.py
+  ```
+- **Terminal 2 — Launch Adaptive FSM Autonomous Controller:**
+  ```bash
+  source /opt/ros/humble/setup.bash
+  source ~/patrol_ws/install/setup.bash
+  ros2 run patrol_rover_description obstacle_avoidance.py --ros-args -p use_sim_time:=true
+  ```
+- **Terminal 3 — Open Live Speed Controller (GUI or CLI Hotkeys):**
+  ```bash
+  source /opt/ros/humble/setup.bash
+  source ~/patrol_ws/install/setup.bash
+
+  # Mode 1: Floating Graphical Button Panel (Tkinter)
+  ros2 run patrol_rover_description speed_controller.py
+
+  # Mode 2: Terminal Hotkey Dashboard (W/+, S/-, Space, 1-4)
+  ros2 run patrol_rover_description speed_controller.py --cli
+  ```
+
+---
+
+## Live Speed & Telemetry Controls
+
+| Action | GUI Dashboard Button | Terminal Hotkey (`--cli`) | ROS 2 CLI Equivalent |
+| :--- | :--- | :--- | :--- |
+| **Speed Up (`+0.15 m/s`)** | `+ TANG TOC (+0.15 m/s)` | `w` / `+` | `ros2 param set /patrol_fsm_controller patrol_speed 1.2` |
+| **Slow Down (`-0.15 m/s`)** | `- GIAM TOC (-0.15 m/s)` | `s` / `-` | `ros2 param set /patrol_fsm_controller patrol_speed 0.4` |
+| **Pause / Resume** | `TAM DUNG / TIEP TUC` | `SPACE` or `p` | `ros2 param set /patrol_fsm_controller paused true` |
+| **Speed Presets** | `0.4` / `0.65` / `1.2` / `1.8` | Keys `1`, `2`, `3`, `4` | Up to `2.00 m/s` max speed |
+
+---
+
+## Gallery
+
+| Central Fountain Roundabout (`50m × 50m`) | Dynamic Pedestrian Yielding on Crosswalk |
+| :---: | :---: |
+| ![Roundabout](docs/images/metropolis_roundabout.png) | ![Pedestrian Yielding](docs/images/pedestrian_yielding.png) |

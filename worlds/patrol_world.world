@@ -1,0 +1,495 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="grand_urban_metropolis">
+
+    <!-- =================================================================== -->
+    <!-- 1. PHYSICS, SKY & LIGHTING (100% Offline, High-FPS Configuration)   -->
+    <!-- =================================================================== -->
+    <physics type="ode">
+      <real_time_update_rate>1000.0</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <scene>
+      <ambient>0.64 0.66 0.70 1</ambient>
+      <background>0.66 0.80 0.95 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>10 0 30 0 0 0</pose>
+      <diffuse>0.92 0.90 0.84 1</diffuse>
+      <specular>0.30 0.30 0.30 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.45 0.25 -0.85</direction>
+    </light>
+
+    <!-- 80m x 80m Ground Base supporting the 50m x 50m enclosed Metropolis -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>90 90</size></plane></geometry>
+          <surface><friction><ode><mu>100</mu><mu2>50</mu2></ode></friction></surface>
+        </collision>
+        <visual name="outer_terrain">
+          <cast_shadows>false</cast_shadows>
+          <geometry><plane><normal>0 0 1</normal><size>90 90</size></plane></geometry>
+          <material><ambient>0.26 0.36 0.24 1</ambient><diffuse>0.32 0.44 0.28 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 2. 50m x 50m ROAD NETWORK (x: -15..+35, y: -25..+25, Center: 10,0)  -->
+    <!--    Safe Spawn Zone at (0.0, 0.0, 0.10) on West Grand Boulevard      -->
+    <!-- =================================================================== -->
+    <model name="metropolis_road_infrastructure">
+      <static>true</static>
+      <link name="road_link">
+        <!-- Full 50m x 50m Asphalt Base Layer (visual-only so wheels roll smoothly) -->
+        <visual name="city_asphalt_base">
+          <pose>10.0 0.0 0.003 0 0 0</pose>
+          <geometry><box><size>50.0 50.0 0.006</size></box></geometry>
+          <material><ambient>0.18 0.19 0.22 1</ambient><diffuse>0.22 0.23 0.26 1</diffuse></material>
+        </visual>
+
+        <!-- Yellow Dashed Boulevard Center Lines (West, East, North, South) -->
+        <visual name="w_dash1"><pose>-8.0 0 0.008 0 0 0</pose><geometry><box><size>1.8 0.12 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="w_dash2"><pose>-4.5 0 0.008 0 0 0</pose><geometry><box><size>1.8 0.12 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="w_dash3"><pose>-1.0 0 0.008 0 0 0</pose><geometry><box><size>1.8 0.12 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="e_dash1"><pose>19.5 0 0.008 0 0 0</pose><geometry><box><size>1.8 0.12 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="e_dash2"><pose>23.5 0 0.008 0 0 0</pose><geometry><box><size>1.8 0.12 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="e_dash3"><pose>27.5 0 0.008 0 0 0</pose><geometry><box><size>1.8 0.12 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="n_dash1"><pose>10.0 10.0 0.008 0 0 0</pose><geometry><box><size>0.12 1.8 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="n_dash2"><pose>10.0 14.0 0.008 0 0 0</pose><geometry><box><size>0.12 1.8 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="n_dash3"><pose>10.0 18.0 0.008 0 0 0</pose><geometry><box><size>0.12 1.8 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="s_dash1"><pose>10.0 -10.0 0.008 0 0 0</pose><geometry><box><size>0.12 1.8 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="s_dash2"><pose>10.0 -14.0 0.008 0 0 0</pose><geometry><box><size>0.12 1.8 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+        <visual name="s_dash3"><pose>10.0 -18.0 0.008 0 0 0</pose><geometry><box><size>0.12 1.8 0.004</size></box></geometry><material><ambient>0.92 0.76 0.1 1</ambient><diffuse>0.98 0.82 0.12 1</diffuse></material></visual>
+
+        <!-- 4 Zebra Crosswalks framing the Central Roundabout -->
+        <!-- West Crosswalk (x = 3.2) -->
+        <visual name="zw1"><pose>3.2 -2.2 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zw2"><pose>3.2 -1.3 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zw3"><pose>3.2 -0.4 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zw4"><pose>3.2  0.5 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zw5"><pose>3.2  1.4 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zw6"><pose>3.2  2.3 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+
+        <!-- East Crosswalk (x = 16.8) -->
+        <visual name="ze1"><pose>16.8 -2.2 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="ze2"><pose>16.8 -1.3 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="ze3"><pose>16.8 -0.4 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="ze4"><pose>16.8  0.5 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="ze5"><pose>16.8  1.4 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="ze6"><pose>16.8  2.3 0.009 0 0 0</pose><geometry><box><size>1.3 0.36 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+
+        <!-- North Crosswalk (y = 6.8) & South Crosswalk (y = -6.8) -->
+        <visual name="zn1"><pose>7.8 6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zn2"><pose>8.9 6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zn3"><pose>10.0 6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zn4"><pose>11.1 6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zn5"><pose>12.2 6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+
+        <visual name="zs1"><pose>7.8 -6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zs2"><pose>8.9 -6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zs3"><pose>10.0 -6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zs4"><pose>11.1 -6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+        <visual name="zs5"><pose>12.2 -6.8 0.009 0 0 0</pose><geometry><box><size>0.36 1.3 0.004</size></box></geometry><material><ambient>0.94 0.94 0.94 1</ambient><diffuse>0.99 0.99 0.99 1</diffuse></material></visual>
+
+        <!-- 4 Raised Quadrant Sidewalk Blocks (height 0.24m -> keeps rover on streets) -->
+        <!-- NW Block -->
+        <collision name="nw_blk_c1"><pose>-1.5 13.0 0.12 0 0 0</pose><geometry><box><size>16.6 13.6 0.24</size></box></geometry></collision>
+        <visual name="nw_blk_v1"><pose>-1.5 13.0 0.12 0 0 0</pose><geometry><box><size>16.6 13.6 0.24</size></box></geometry><material><ambient>0.64 0.65 0.67 1</ambient><diffuse>0.75 0.76 0.78 1</diffuse></material></visual>
+        <collision name="nw_blk_c2"><pose>-3.0 4.7 0.12 0 0 0</pose><geometry><box><size>13.6 3.0 0.24</size></box></geometry></collision>
+        <visual name="nw_blk_v2"><pose>-3.0 4.7 0.12 0 0 0</pose><geometry><box><size>13.6 3.0 0.24</size></box></geometry><material><ambient>0.64 0.65 0.67 1</ambient><diffuse>0.75 0.76 0.78 1</diffuse></material></visual>
+
+        <!-- SW Block -->
+        <collision name="sw_blk_c1"><pose>-1.5 -13.0 0.12 0 0 0</pose><geometry><box><size>16.6 13.6 0.24</size></box></geometry></collision>
+        <visual name="sw_blk_v1"><pose>-1.5 -13.0 0.12 0 0 0</pose><geometry><box><size>16.6 13.6 0.24</size></box></geometry><material><ambient>0.64 0.65 0.67 1</ambient><diffuse>0.75 0.76 0.78 1</diffuse></material></visual>
+        <collision name="sw_blk_c2"><pose>-3.0 -4.7 0.12 0 0 0</pose><geometry><box><size>13.6 3.0 0.24</size></box></geometry></collision>
+        <visual name="sw_blk_v2"><pose>-3.0 -4.7 0.12 0 0 0</pose><geometry><box><size>13.6 3.0 0.24</size></box></geometry><material><ambient>0.64 0.65 0.67 1</ambient><diffuse>0.75 0.76 0.78 1</diffuse></material></visual>
+
+        <!-- NE Block (Central Mini Park green turf top!) -->
+        <collision name="ne_blk_c1"><pose>21.5 13.0 0.12 0 0 0</pose><geometry><box><size>16.6 13.6 0.24</size></box></geometry></collision>
+        <visual name="ne_blk_v1"><pose>21.5 13.0 0.12 0 0 0</pose><geometry><box><size>16.6 13.6 0.24</size></box></geometry><material><ambient>0.24 0.48 0.26 1</ambient><diffuse>0.30 0.60 0.32 1</diffuse></material></visual>
+        <collision name="ne_blk_c2"><pose>23.0 4.7 0.12 0 0 0</pose><geometry><box><size>13.6 3.0 0.24</size></box></geometry></collision>
+        <visual name="ne_blk_v2"><pose>23.0 4.7 0.12 0 0 0</pose><geometry><box><size>13.6 3.0 0.24</size></box></geometry><material><ambient>0.64 0.65 0.67 1</ambient><diffuse>0.75 0.76 0.78 1</diffuse></material></visual>
+
+        <!-- SE Block (Construction District) -->
+        <collision name="se_blk_c1"><pose>21.5 -13.0 0.12 0 0 0</pose><geometry><box><size>16.6 13.6 0.24</size></box></geometry></collision>
+        <visual name="se_blk_v1"><pose>21.5 -13.0 0.12 0 0 0</pose><geometry><box><size>16.6 13.6 0.24</size></box></geometry><material><ambient>0.58 0.56 0.52 1</ambient><diffuse>0.68 0.66 0.62 1</diffuse></material></visual>
+        <collision name="se_blk_c2"><pose>23.0 -4.7 0.12 0 0 0</pose><geometry><box><size>13.6 3.0 0.24</size></box></geometry></collision>
+        <visual name="se_blk_v2"><pose>23.0 -4.7 0.12 0 0 0</pose><geometry><box><size>13.6 3.0 0.24</size></box></geometry><material><ambient>0.64 0.65 0.67 1</ambient><diffuse>0.75 0.76 0.78 1</diffuse></material></visual>
+
+        <!-- 50m x 50m Outer Perimeter Boundary Walls (x = -15..+35, y = -25..+25) -->
+        <collision name="wall_west_c"><pose>-15.0 0.0 0.55 0 0 0</pose><geometry><box><size>0.4 50.4 1.1</size></box></geometry></collision>
+        <visual name="wall_west_v"><pose>-15.0 0.0 0.55 0 0 0</pose><geometry><box><size>0.4 50.4 1.1</size></box></geometry><material><ambient>0.52 0.38 0.32 1</ambient><diffuse>0.66 0.48 0.40 1</diffuse></material></visual>
+
+        <collision name="wall_east_c"><pose>35.0 0.0 0.55 0 0 0</pose><geometry><box><size>0.4 50.4 1.1</size></box></geometry></collision>
+        <visual name="wall_east_v"><pose>35.0 0.0 0.55 0 0 0</pose><geometry><box><size>0.4 50.4 1.1</size></box></geometry><material><ambient>0.52 0.38 0.32 1</ambient><diffuse>0.66 0.48 0.40 1</diffuse></material></visual>
+
+        <collision name="wall_north_c"><pose>10.0 25.0 0.55 0 0 0</pose><geometry><box><size>50.4 0.4 1.1</size></box></geometry></collision>
+        <visual name="wall_north_v"><pose>10.0 25.0 0.55 0 0 0</pose><geometry><box><size>50.4 0.4 1.1</size></box></geometry><material><ambient>0.52 0.38 0.32 1</ambient><diffuse>0.66 0.48 0.40 1</diffuse></material></visual>
+
+        <collision name="wall_south_c"><pose>10.0 -25.0 0.55 0 0 0</pose><geometry><box><size>50.4 0.4 1.1</size></box></geometry></collision>
+        <visual name="wall_south_v"><pose>10.0 -25.0 0.55 0 0 0</pose><geometry><box><size>50.4 0.4 1.1</size></box></geometry><material><ambient>0.52 0.38 0.32 1</ambient><diffuse>0.66 0.48 0.40 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 3. CENTRAL ROUNDABOUT FOUNTAIN MONUMENT at (10.0, 0.0)              -->
+    <!-- =================================================================== -->
+    <model name="central_roundabout_fountain">
+      <static>true</static>
+      <pose>10.0 0.0 0.0 0 0 0</pose>
+      <link name="link">
+        <collision name="curb_col"><pose>0 0 0.20 0 0 0</pose><geometry><cylinder><radius>2.50</radius><length>0.40</length></cylinder></geometry></collision>
+        <visual name="curb_stone"><pose>0 0 0.16 0 0 0</pose><geometry><cylinder><radius>2.50</radius><length>0.32</length></cylinder></geometry><material><ambient>0.72 0.72 0.74 1</ambient><diffuse>0.85 0.85 0.88 1</diffuse></material></visual>
+        <visual name="flower_ring"><pose>0 0 0.33 0 0 0</pose><geometry><cylinder><radius>2.25</radius><length>0.06</length></cylinder></geometry><material><ambient>0.18 0.56 0.24 1</ambient><diffuse>0.24 0.72 0.30 1</diffuse></material></visual>
+        <collision name="basin_col"><pose>0 0 0.55 0 0 0</pose><geometry><cylinder><radius>1.45</radius><length>0.60</length></cylinder></geometry></collision>
+        <visual name="basin_wall"><pose>0 0 0.52 0 0 0</pose><geometry><cylinder><radius>1.45</radius><length>0.48</length></cylinder></geometry><material><ambient>0.84 0.82 0.78 1</ambient><diffuse>0.94 0.92 0.88 1</diffuse></material></visual>
+        <visual name="water_pool"><pose>0 0 0.77 0 0 0</pose><geometry><cylinder><radius>1.32</radius><length>0.04</length></cylinder></geometry><material><ambient>0.05 0.58 0.78 1</ambient><diffuse>0.10 0.76 0.96 1</diffuse></material></visual>
+        <visual name="spire_base"><pose>0 0 1.25 0 0 0</pose><geometry><cylinder><radius>0.36</radius><length>1.0</length></cylinder></geometry><material><ambient>0.85 0.85 0.88 1</ambient><diffuse>0.95 0.95 0.98 1</diffuse></material></visual>
+        <visual name="upper_bowl"><pose>0 0 1.75 0 0 0</pose><geometry><cylinder><radius>0.75</radius><length>0.14</length></cylinder></geometry><material><ambient>0.85 0.85 0.88 1</ambient><diffuse>0.95 0.95 0.98 1</diffuse></material></visual>
+        <visual name="water_crown"><pose>0 0 2.15 0 0 0</pose><geometry><sphere><radius>0.32</radius></sphere></geometry><material><ambient>0.25 0.80 0.98 1</ambient><diffuse>0.40 0.90 1.0 1</diffuse><emissive>0.15 0.45 0.60 1</emissive></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 4. BUILDINGS: HIGH-RISES, SHOPHOUSE ROW, BUS SHELTER, CONSTRUCTION  -->
+    <!-- =================================================================== -->
+    <model name="metropolis_buildings">
+      <static>true</static>
+      <link name="link">
+        <!-- NW District: Sunrise Residential Tower (10m) & Azure Twin Condo (11.5m) & Patrol HQ -->
+        <collision name="nw_t1_c"><pose>-4.8 11.2 5.2 0 0 0</pose><geometry><box><size>5.2 4.2 10.0</size></box></geometry></collision>
+        <visual name="nw_t1_v"><pose>-4.8 11.2 5.2 0 0 0</pose><geometry><box><size>5.2 4.2 10.0</size></box></geometry><material><ambient>0.82 0.54 0.40 1</ambient><diffuse>0.92 0.64 0.48 1</diffuse></material></visual>
+        <visual name="nw_t1_top"><pose>-4.8 11.2 10.5 0 0 0</pose><geometry><box><size>4.0 3.2 0.7</size></box></geometry><material><ambient>0.88 0.86 0.82 1</ambient><diffuse>0.96 0.94 0.90 1</diffuse></material></visual>
+
+        <collision name="nw_t2_c"><pose>2.4 13.5 6.0 0 0 0</pose><geometry><box><size>4.8 5.0 11.5</size></box></geometry></collision>
+        <visual name="nw_t2_v"><pose>2.4 13.5 6.0 0 0 0</pose><geometry><box><size>4.8 5.0 11.5</size></box></geometry><material><ambient>0.18 0.36 0.58 1</ambient><diffuse>0.24 0.48 0.76 1</diffuse></material></visual>
+        <visual name="nw_t2_band"><pose>2.4 10.95 6.0 0 0 0</pose><geometry><box><size>3.6 0.12 10.2</size></box></geometry><material><ambient>0.75 0.88 0.96 1</ambient><diffuse>0.86 0.95 1.0 1</diffuse></material></visual>
+
+        <collision name="nw_hq_c"><pose>-5.2 17.4 2.6 0 0 0</pose><geometry><box><size>5.6 3.2 4.8</size></box></geometry></collision>
+        <visual name="nw_hq_v"><pose>-5.2 17.4 2.6 0 0 0</pose><geometry><box><size>5.6 3.2 4.8</size></box></geometry><material><ambient>0.78 0.82 0.88 1</ambient><diffuse>0.90 0.93 0.97 1</diffuse></material></visual>
+
+        <!-- Covered City Bus Stop Shelter along West Boulevard (-3.8, 3.85) -->
+        <collision name="bus_stop_c"><pose>-3.8 4.10 1.35 0 0 0</pose><geometry><box><size>3.4 1.1 2.2</size></box></geometry></collision>
+        <visual name="bus_back_glass"><pose>-3.8 4.45 1.35 0 0 0</pose><geometry><box><size>3.2 0.08 2.0</size></box></geometry><material><ambient>0.20 0.52 0.72 1</ambient><diffuse>0.28 0.68 0.90 1</diffuse></material></visual>
+        <visual name="bus_roof"><pose>-3.8 4.05 2.40 0.12 0 0</pose><geometry><box><size>3.5 1.35 0.10</size></box></geometry><material><ambient>0.08 0.32 0.68 1</ambient><diffuse>0.12 0.44 0.88 1</diffuse></material></visual>
+        <visual name="bus_bench"><pose>-3.8 4.25 0.62 0 0 0</pose><geometry><box><size>2.4 0.38 0.10</size></box></geometry><material><ambient>0.60 0.38 0.16 1</ambient><diffuse>0.74 0.48 0.22 1</diffuse></material></visual>
+        <visual name="bus_sign_pole"><pose>-1.7 3.55 1.35 0 0 0</pose><geometry><cylinder><radius>0.04</radius><length>2.2</length></cylinder></geometry><material><ambient>0.3 0.3 0.32 1</ambient><diffuse>0.4 0.4 0.42 1</diffuse></material></visual>
+        <visual name="bus_sign_board"><pose>-1.7 3.55 2.35 0 0 0</pose><geometry><box><size>0.10 0.45 0.45</size></box></geometry><material><ambient>0.05 0.45 0.85 1</ambient><diffuse>0.08 0.58 0.98 1</diffuse></material></visual>
+
+        <!-- SW District: Vibrant 4-Unit Shophouse Row + Corporate Glass Skyscraper -->
+        <collision name="shop1_c"><pose>-7.2 -5.4 2.1 0 0 0</pose><geometry><box><size>3.0 2.6 3.8</size></box></geometry></collision>
+        <visual name="shop1_v"><pose>-7.2 -5.4 2.1 0 0 0</pose><geometry><box><size>3.0 2.6 3.8</size></box></geometry><material><ambient>0.88 0.74 0.34 1</ambient><diffuse>0.98 0.84 0.42 1</diffuse></material></visual>
+        <visual name="shop1_aw"><pose>-7.2 -3.9 1.3 -0.25 0 0</pose><geometry><box><size>2.8 0.55 0.08</size></box></geometry><material><ambient>0.10 0.58 0.30 1</ambient><diffuse>0.14 0.74 0.38 1</diffuse></material></visual>
+
+        <collision name="shop2_c"><pose>-4.0 -5.4 2.3 0 0 0</pose><geometry><box><size>3.0 2.6 4.2</size></box></geometry></collision>
+        <visual name="shop2_v"><pose>-4.0 -5.4 2.3 0 0 0</pose><geometry><box><size>3.0 2.6 4.2</size></box></geometry><material><ambient>0.78 0.32 0.26 1</ambient><diffuse>0.90 0.38 0.30 1</diffuse></material></visual>
+        <visual name="shop2_aw"><pose>-4.0 -3.9 1.3 -0.25 0 0</pose><geometry><box><size>2.8 0.55 0.08</size></box></geometry><material><ambient>0.85 0.85 0.88 1</ambient><diffuse>0.96 0.96 0.98 1</diffuse></material></visual>
+
+        <collision name="shop3_c"><pose>-0.8 -5.4 2.0 0 0 0</pose><geometry><box><size>3.0 2.6 3.6</size></box></geometry></collision>
+        <visual name="shop3_v"><pose>-0.8 -5.4 2.0 0 0 0</pose><geometry><box><size>3.0 2.6 3.6</size></box></geometry><material><ambient>0.36 0.72 0.62 1</ambient><diffuse>0.44 0.86 0.74 1</diffuse></material></visual>
+
+        <collision name="shop4_c"><pose>2.2 -5.4 2.2 0 0 0</pose><geometry><box><size>2.6 2.6 4.0</size></box></geometry></collision>
+        <visual name="shop4_v"><pose>2.2 -5.4 2.2 0 0 0</pose><geometry><box><size>2.6 2.6 4.0</size></box></geometry><material><ambient>0.84 0.78 0.86 1</ambient><diffuse>0.94 0.88 0.96 1</diffuse></material></visual>
+
+        <collision name="sw_corp_c"><pose>-3.5 -13.8 5.0 0 0 0</pose><geometry><box><size>6.5 5.2 9.6</size></box></geometry></collision>
+        <visual name="sw_corp_v"><pose>-3.5 -13.8 5.0 0 0 0</pose><geometry><box><size>6.5 5.2 9.6</size></box></geometry><material><ambient>0.20 0.32 0.46 1</ambient><diffuse>0.26 0.42 0.60 1</diffuse></material></visual>
+
+        <collision name="sw_tech_c"><pose>3.4 -14.2 4.0 0 0 0</pose><geometry><box><size>4.6 4.8 7.6</size></box></geometry></collision>
+        <visual name="sw_tech_v"><pose>3.4 -14.2 4.0 0 0 0</pose><geometry><box><size>4.6 4.8 7.6</size></box></geometry><material><ambient>0.32 0.34 0.38 1</ambient><diffuse>0.42 0.45 0.50 1</diffuse></material></visual>
+
+        <!-- SE District: Mega Construction Complex + 10m Yellow Tower Crane -->
+        <collision name="se_con_c"><pose>21.5 -12.0 3.8 0 0 0</pose><geometry><box><size>7.0 6.0 7.2</size></box></geometry></collision>
+        <visual name="se_con_core"><pose>21.5 -12.0 2.6 0 0 0</pose><geometry><box><size>6.8 5.8 4.8</size></box></geometry><material><ambient>0.48 0.49 0.50 1</ambient><diffuse>0.58 0.59 0.60 1</diffuse></material></visual>
+        <visual name="se_con_mesh"><pose>21.5 -12.0 6.0 0 0 0</pose><geometry><box><size>7.0 6.0 2.2</size></box></geometry><material><ambient>0.88 0.42 0.06 1</ambient><diffuse>0.98 0.50 0.08 1</diffuse></material></visual>
+        <visual name="se_crane_mast"><pose>23.0 -12.0 9.2 0 0 0</pose><geometry><box><size>0.45 0.45 4.6</size></box></geometry><material><ambient>0.90 0.74 0.06 1</ambient><diffuse>0.98 0.84 0.08 1</diffuse></material></visual>
+        <visual name="se_crane_jib"><pose>20.2 -10.5 11.4 0 0 -0.45</pose><geometry><box><size>8.5 0.35 0.35</size></box></geometry><material><ambient>0.90 0.74 0.06 1</ambient><diffuse>0.98 0.84 0.08 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 5. NE MINI PARK, STREET TREES, STREETLIGHTS, BENCHES & ROADWORK     -->
+    <!-- =================================================================== -->
+    <model name="mini_park_and_streetscape">
+      <static>true</static>
+      <link name="link">
+        <!-- Mini Park Central Flowerbed & Pavilion Fountain (21.5, 12.0) -->
+        <collision name="pk_fnt_c"><pose>21.5 12.0 0.65 0 0 0</pose><geometry><cylinder><radius>2.2</radius><length>0.85</length></cylinder></geometry></collision>
+        <visual name="pk_bed"><pose>21.5 12.0 0.42 0 0 0</pose><geometry><cylinder><radius>2.2</radius><length>0.36</length></cylinder></geometry><material><ambient>0.75 0.72 0.68 1</ambient><diffuse>0.88 0.84 0.78 1</diffuse></material></visual>
+        <visual name="pk_flowers"><pose>21.5 12.0 0.62 0 0 0</pose><geometry><cylinder><radius>1.95</radius><length>0.08</length></cylinder></geometry><material><ambient>0.85 0.22 0.42 1</ambient><diffuse>0.96 0.28 0.52 1</diffuse></material></visual>
+        <visual name="pk_pool"><pose>21.5 12.0 0.72 0 0 0</pose><geometry><cylinder><radius>1.1</radius><length>0.18</length></cylinder></geometry><material><ambient>0.08 0.62 0.85 1</ambient><diffuse>0.12 0.78 0.98 1</diffuse></material></visual>
+
+        <!-- Park Multi-Size Trees (Tall Oaks, Medium Maples, Low Ornamental Bushes) -->
+        <collision name="pt1_c"><pose>16.5 9.0 1.5 0 0 0</pose><geometry><cylinder><radius>0.18</radius><length>2.5</length></cylinder></geometry></collision>
+        <visual name="pt1_t"><pose>16.5 9.0 1.3 0 0 0</pose><geometry><cylinder><radius>0.18</radius><length>2.1</length></cylinder></geometry><material><ambient>0.38 0.24 0.14 1</ambient><diffuse>0.48 0.30 0.18 1</diffuse></material></visual>
+        <visual name="pt1_cr"><pose>16.5 9.0 2.9 0 0 0</pose><geometry><sphere><radius>1.25</radius></sphere></geometry><material><ambient>0.14 0.48 0.18 1</ambient><diffuse>0.20 0.64 0.24 1</diffuse></material></visual>
+
+        <collision name="pt2_c"><pose>26.5 9.5 1.5 0 0 0</pose><geometry><cylinder><radius>0.18</radius><length>2.5</length></cylinder></geometry></collision>
+        <visual name="pt2_t"><pose>26.5 9.5 1.3 0 0 0</pose><geometry><cylinder><radius>0.18</radius><length>2.1</length></cylinder></geometry><material><ambient>0.38 0.24 0.14 1</ambient><diffuse>0.48 0.30 0.18 1</diffuse></material></visual>
+        <visual name="pt2_cr"><pose>26.5 9.5 3.0 0 0 0</pose><geometry><sphere><radius>1.35</radius></sphere></geometry><material><ambient>0.16 0.52 0.20 1</ambient><diffuse>0.22 0.68 0.26 1</diffuse></material></visual>
+
+        <collision name="pt3_c"><pose>16.8 16.8 1.2 0 0 0</pose><geometry><cylinder><radius>0.14</radius><length>1.9</length></cylinder></geometry></collision>
+        <visual name="pt3_t"><pose>16.8 16.8 1.1 0 0 0</pose><geometry><cylinder><radius>0.14</radius><length>1.7</length></cylinder></geometry><material><ambient>0.38 0.24 0.14 1</ambient><diffuse>0.48 0.30 0.18 1</diffuse></material></visual>
+        <visual name="pt3_cr"><pose>16.8 16.8 2.3 0 0 0</pose><geometry><sphere><radius>0.95</radius></sphere></geometry><material><ambient>0.22 0.56 0.18 1</ambient><diffuse>0.30 0.72 0.24 1</diffuse></material></visual>
+
+        <collision name="pt4_c"><pose>26.2 16.5 1.2 0 0 0</pose><geometry><cylinder><radius>0.14</radius><length>1.9</length></cylinder></geometry></collision>
+        <visual name="pt4_t"><pose>26.2 16.5 1.1 0 0 0</pose><geometry><cylinder><radius>0.14</radius><length>1.7</length></cylinder></geometry><material><ambient>0.38 0.24 0.14 1</ambient><diffuse>0.48 0.30 0.18 1</diffuse></material></visual>
+        <visual name="pt4_cr"><pose>26.2 16.5 2.3 0 0 0</pose><geometry><sphere><radius>1.05</radius></sphere></geometry><material><ambient>0.14 0.46 0.20 1</ambient><diffuse>0.18 0.62 0.26 1</diffuse></material></visual>
+
+        <!-- Low Ornamental Park Shrubs & Benches -->
+        <visual name="bush1"><pose>18.8 7.5 0.60 0 0 0</pose><geometry><sphere><radius>0.50</radius></sphere></geometry><material><ambient>0.18 0.58 0.24 1</ambient><diffuse>0.24 0.74 0.32 1</diffuse></material></visual>
+        <visual name="bush2"><pose>24.2 7.5 0.60 0 0 0</pose><geometry><sphere><radius>0.50</radius></sphere></geometry><material><ambient>0.18 0.58 0.24 1</ambient><diffuse>0.24 0.74 0.32 1</diffuse></material></visual>
+        <visual name="pbench1"><pose>21.5 8.2 0.50 0 0 0</pose><geometry><box><size>1.6 0.48 0.45</size></box></geometry><material><ambient>0.58 0.36 0.16 1</ambient><diffuse>0.72 0.46 0.22 1</diffuse></material></visual>
+        <visual name="pbench2"><pose>21.5 15.8 0.50 0 0 0</pose><geometry><box><size>1.6 0.48 0.45</size></box></geometry><material><ambient>0.58 0.36 0.16 1</ambient><diffuse>0.72 0.46 0.22 1</diffuse></material></visual>
+
+        <!-- Boulevard Sidewalk Trees & Streetlights -->
+        <visual name="bt1_t"><pose>0.5 3.8 1.0 0 0 0</pose><geometry><cylinder><radius>0.12</radius><length>1.5</length></cylinder></geometry><material><ambient>0.38 0.24 0.14 1</ambient><diffuse>0.48 0.30 0.18 1</diffuse></material></visual>
+        <visual name="bt1_c"><pose>0.5 3.8 2.1 0 0 0</pose><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.16 0.52 0.22 1</ambient><diffuse>0.22 0.68 0.28 1</diffuse></material></visual>
+
+        <visual name="bt2_t"><pose>20.0 3.8 1.0 0 0 0</pose><geometry><cylinder><radius>0.12</radius><length>1.5</length></cylinder></geometry><material><ambient>0.38 0.24 0.14 1</ambient><diffuse>0.48 0.30 0.18 1</diffuse></material></visual>
+        <visual name="bt2_c"><pose>20.0 3.8 2.1 0 0 0</pose><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.16 0.52 0.22 1</ambient><diffuse>0.22 0.68 0.28 1</diffuse></material></visual>
+
+        <visual name="lamp_w1"><pose>2.2 3.45 1.8 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>3.2</length></cylinder></geometry><material><ambient>0.2 0.22 0.25 1</ambient><diffuse>0.28 0.30 0.34 1</diffuse></material></visual>
+        <visual name="lamp_w1_b"><pose>2.2 3.10 3.35 0 0 0</pose><geometry><box><size>0.22 0.45 0.10</size></box></geometry><material><ambient>0.95 0.9 0.5 1</ambient><diffuse>1 0.95 0.6 1</diffuse><emissive>0.8 0.75 0.35 1</emissive></material></visual>
+
+        <visual name="lamp_w2"><pose>2.2 -3.45 1.8 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>3.2</length></cylinder></geometry><material><ambient>0.2 0.22 0.25 1</ambient><diffuse>0.28 0.30 0.34 1</diffuse></material></visual>
+        <visual name="lamp_w2_b"><pose>2.2 -3.10 3.35 0 0 0</pose><geometry><box><size>0.22 0.45 0.10</size></box></geometry><material><ambient>0.95 0.9 0.5 1</ambient><diffuse>1 0.95 0.6 1</diffuse><emissive>0.8 0.75 0.35 1</emissive></material></visual>
+
+        <visual name="lamp_e1"><pose>17.8 3.45 1.8 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>3.2</length></cylinder></geometry><material><ambient>0.2 0.22 0.25 1</ambient><diffuse>0.28 0.30 0.34 1</diffuse></material></visual>
+        <visual name="lamp_e1_b"><pose>17.8 3.10 3.35 0 0 0</pose><geometry><box><size>0.22 0.45 0.10</size></box></geometry><material><ambient>0.95 0.9 0.5 1</ambient><diffuse>1 0.95 0.6 1</diffuse><emissive>0.8 0.75 0.35 1</emissive></material></visual>
+
+        <visual name="lamp_e2"><pose>17.8 -3.45 1.8 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>3.2</length></cylinder></geometry><material><ambient>0.2 0.22 0.25 1</ambient><diffuse>0.28 0.30 0.34 1</diffuse></material></visual>
+        <visual name="lamp_e2_b"><pose>17.8 -3.10 3.35 0 0 0</pose><geometry><box><size>0.22 0.45 0.10</size></box></geometry><material><ambient>0.95 0.9 0.5 1</ambient><diffuse>1 0.95 0.6 1</diffuse><emissive>0.8 0.75 0.35 1</emissive></material></visual>
+
+        <!-- Roadwork Chicane 1 (East Boulevard South Lane at x=19.8, y=-1.65) -->
+        <collision name="rw1_bar_c"><pose>19.8 -1.65 0.32 0 0 0.15</pose><geometry><box><size>0.24 1.3 0.64</size></box></geometry></collision>
+        <visual name="rw1_bar_v"><pose>19.8 -1.65 0.35 0 0 0.15</pose><geometry><box><size>0.18 1.3 0.52</size></box></geometry><material><ambient>0.92 0.38 0.05 1</ambient><diffuse>1.0 0.45 0.06 1</diffuse></material></visual>
+        <collision name="rw1_c1_c"><pose>19.1 -1.05 0.23 0 0 0</pose><geometry><cylinder><radius>0.15</radius><length>0.46</length></cylinder></geometry></collision>
+        <visual name="rw1_c1_v"><pose>19.1 -1.05 0.23 0 0 0</pose><geometry><cylinder><radius>0.12</radius><length>0.46</length></cylinder></geometry><material><ambient>0.95 0.36 0.04 1</ambient><diffuse>1.0 0.42 0.05 1</diffuse></material></visual>
+        <collision name="rw1_c2_c"><pose>20.6 -1.05 0.23 0 0 0</pose><geometry><cylinder><radius>0.15</radius><length>0.46</length></cylinder></geometry></collision>
+        <visual name="rw1_c2_v"><pose>20.6 -1.05 0.23 0 0 0</pose><geometry><cylinder><radius>0.12</radius><length>0.46</length></cylinder></geometry><material><ambient>0.95 0.36 0.04 1</ambient><diffuse>1.0 0.42 0.05 1</diffuse></material></visual>
+
+        <!-- Roadwork Cones & Barrel near West Roundabout Entry (x=5.0, y=-2.1) -->
+        <collision name="rw2_drm_c"><pose>5.0 -2.2 0.38 0 0 0</pose><geometry><cylinder><radius>0.26</radius><length>0.76</length></cylinder></geometry></collision>
+        <visual name="rw2_drm_v"><pose>5.0 -2.2 0.38 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>0.76</length></cylinder></geometry><material><ambient>0.92 0.36 0.05 1</ambient><diffuse>1.0 0.44 0.06 1</diffuse></material></visual>
+        <collision name="rw2_cn_c"><pose>4.2 -1.75 0.23 0 0 0</pose><geometry><cylinder><radius>0.15</radius><length>0.46</length></cylinder></geometry></collision>
+        <visual name="rw2_cn_v"><pose>4.2 -1.75 0.23 0 0 0</pose><geometry><cylinder><radius>0.12</radius><length>0.46</length></cylinder></geometry><material><ambient>0.95 0.36 0.04 1</ambient><diffuse>1.0 0.42 0.05 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 6. DIVERSE URBAN TRAFFIC (CITY BUS, SEDANS, VAN, SUV, TAXI, BIKES)  -->
+    <!-- =================================================================== -->
+    <model name="metropolis_vehicles">
+      <static>true</static>
+      <link name="link">
+        <!-- 1. Full-Size City Transit Bus at NW Bus Stop (-4.0, 2.25) -->
+        <collision name="bus_col"><pose>-4.0 2.25 1.10 0 0 0</pose><geometry><box><size>5.0 1.35 2.20</size></box></geometry></collision>
+        <visual name="bus_body"><pose>-4.0 2.25 1.15 0 0 0</pose><geometry><box><size>4.95 1.32 1.85</size></box></geometry><material><ambient>0.10 0.56 0.36 1</ambient><diffuse>0.14 0.72 0.46 1</diffuse></material></visual>
+        <visual name="bus_windows"><pose>-4.0 2.25 1.45 0 0 0</pose><geometry><box><size>4.40 1.36 0.65</size></box></geometry><material><ambient>0.16 0.24 0.32 1</ambient><diffuse>0.22 0.32 0.42 1</diffuse></material></visual>
+        <visual name="bus_roof"><pose>-4.0 2.25 2.12 0 0 0</pose><geometry><box><size>4.70 1.24 0.12</size></box></geometry><material><ambient>0.88 0.90 0.92 1</ambient><diffuse>0.96 0.98 1.0 1</diffuse></material></visual>
+
+        <!-- 2. Yellow City Taxi by SW Shophouses (-6.5, -2.15) -->
+        <collision name="taxi_c"><pose>-6.5 -2.15 0.56 0 0 0</pose><geometry><box><size>1.95 0.92 1.12</size></box></geometry></collision>
+        <visual name="taxi_b"><pose>-6.5 -2.15 0.38 0 0 0</pose><geometry><box><size>1.92 0.88 0.44</size></box></geometry><material><ambient>0.90 0.72 0.06 1</ambient><diffuse>0.98 0.82 0.08 1</diffuse></material></visual>
+        <visual name="taxi_cab"><pose>-6.55 -2.15 0.76 0 0 0</pose><geometry><box><size>1.05 0.78 0.38</size></box></geometry><material><ambient>0.20 0.24 0.30 1</ambient><diffuse>0.26 0.32 0.38 1</diffuse></material></visual>
+
+        <!-- 3. Crimson Sedan in NW Roundabout Outer Lane (6.0, 4.9, yaw=-0.55) -->
+        <collision name="sed1_c"><pose>6.0 4.9 0.56 0 0 -0.55</pose><geometry><box><size>1.95 0.92 1.12</size></box></geometry></collision>
+        <visual name="sed1_b"><pose>6.0 4.9 0.38 0 0 -0.55</pose><geometry><box><size>1.92 0.88 0.44</size></box></geometry><material><ambient>0.72 0.08 0.12 1</ambient><diffuse>0.88 0.12 0.16 1</diffuse></material></visual>
+        <visual name="sed1_cab"><pose>6.0 4.9 0.76 0 0 -0.55</pose><geometry><box><size>1.05 0.78 0.38</size></box></geometry><material><ambient>0.18 0.22 0.28 1</ambient><diffuse>0.24 0.30 0.38 1</diffuse></material></visual>
+
+        <!-- 4. White & Blue Delivery Van on East Boulevard (23.8, 2.05) -->
+        <collision name="van1_c"><pose>23.8 2.05 0.82 0 0 3.1416</pose><geometry><box><size>2.6 1.10 1.64</size></box></geometry></collision>
+        <visual name="van1_box"><pose>24.15 2.05 0.92 0 0 3.1416</pose><geometry><box><size>1.75 1.06 1.36</size></box></geometry><material><ambient>0.86 0.88 0.90 1</ambient><diffuse>0.96 0.97 0.99 1</diffuse></material></visual>
+        <visual name="van1_cab"><pose>22.95 2.05 0.70 0 0 3.1416</pose><geometry><box><size>0.78 1.00 0.94</size></box></geometry><material><ambient>0.12 0.36 0.70 1</ambient><diffuse>0.16 0.48 0.88 1</diffuse></material></visual>
+
+        <!-- 5. Silver SUV on North Boulevard (12.0, 13.5) -->
+        <collision name="suv_c"><pose>12.0 13.5 0.65 0 0 1.5708</pose><geometry><box><size>2.15 1.00 1.30</size></box></geometry></collision>
+        <visual name="suv_b"><pose>12.0 13.5 0.50 0 0 1.5708</pose><geometry><box><size>2.12 0.96 0.62</size></box></geometry><material><ambient>0.68 0.72 0.76 1</ambient><diffuse>0.82 0.86 0.90 1</diffuse></material></visual>
+        <visual name="suv_cab"><pose>12.0 13.5 0.96 0 0 1.5708</pose><geometry><box><size>1.35 0.86 0.42</size></box></geometry><material><ambient>0.20 0.26 0.32 1</ambient><diffuse>0.26 0.34 0.42 1</diffuse></material></visual>
+
+        <!-- 6. Cobalt Blue Sedan on South Boulevard (8.0, -13.2) -->
+        <collision name="sed2_c"><pose>8.0 -13.2 0.56 0 0 -1.5708</pose><geometry><box><size>1.95 0.92 1.12</size></box></geometry></collision>
+        <visual name="sed2_b"><pose>8.0 -13.2 0.38 0 0 -1.5708</pose><geometry><box><size>1.92 0.88 0.44</size></box></geometry><material><ambient>0.10 0.30 0.68 1</ambient><diffuse>0.14 0.42 0.88 1</diffuse></material></visual>
+        <visual name="sed2_cab"><pose>8.0 -13.2 0.76 0 0 -1.5708</pose><geometry><box><size>1.05 0.78 0.38</size></box></geometry><material><ambient>0.18 0.22 0.28 1</ambient><diffuse>0.24 0.30 0.38 1</diffuse></material></visual>
+
+        <!-- 7. Construction Utility Truck on South Ring Avenue (22.0, -21.5) -->
+        <collision name="trk_c"><pose>22.0 -21.5 0.85 0 0 0</pose><geometry><box><size>2.8 1.15 1.70</size></box></geometry></collision>
+        <visual name="trk_b"><pose>22.0 -21.5 0.75 0 0 0</pose><geometry><box><size>2.75 1.12 1.10</size></box></geometry><material><ambient>0.86 0.48 0.08 1</ambient><diffuse>0.98 0.58 0.10 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 7. FIVE DYNAMIC WALKING PEDESTRIANS (walk.dae + ODE Scan Hitboxes)  -->
+    <!-- =================================================================== -->
+
+    <!-- Pedestrian 1: West Crosswalk (x = 3.2, y = -2.6 <-> +2.6) -->
+    <actor name="ped_west_1">
+      <skin><filename>file://media/models/walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>file://media/models/walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="walking">
+          <waypoint><time>0.0</time><pose>3.2 -2.6 0.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>8.0</time><pose>3.2  2.6 0.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>9.0</time><pose>3.2  2.6 0.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>17.0</time><pose>3.2 -2.6 0.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>18.0</time><pose>3.2 -2.6 0.0 0 0 1.5708</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+    <actor name="ped_west_1_hitbox">
+      <link name="hitbox">
+        <collision name="c"><pose>0 0 0.85 0 0 0</pose><geometry><cylinder><radius>0.24</radius><length>1.65</length></cylinder></geometry></collision>
+        <visual name="v"><pose>0 0 0.012 0 0 0</pose><geometry><cylinder><radius>0.24</radius><length>0.006</length></cylinder></geometry><material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.15 0.15 0.18 1</diffuse></material></visual>
+      </link>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="hb">
+          <waypoint><time>0.0</time><pose>3.2 -2.6 0.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>8.0</time><pose>3.2  2.6 0.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>9.0</time><pose>3.2  2.6 0.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>17.0</time><pose>3.2 -2.6 0.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>18.0</time><pose>3.2 -2.6 0.0 0 0 1.5708</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+
+    <!-- Pedestrian 2: East Crosswalk (x = 16.8, y = +2.6 <-> -2.6) -->
+    <actor name="ped_east_2">
+      <skin><filename>file://media/models/walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>file://media/models/walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="walking">
+          <waypoint><time>0.0</time><pose>16.8  2.6 0.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>8.0</time><pose>16.8 -2.6 0.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>9.0</time><pose>16.8 -2.6 0.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>17.0</time><pose>16.8  2.6 0.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>18.0</time><pose>16.8  2.6 0.0 0 0 -1.5708</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+    <actor name="ped_east_2_hitbox">
+      <link name="hitbox">
+        <collision name="c"><pose>0 0 0.85 0 0 0</pose><geometry><cylinder><radius>0.24</radius><length>1.65</length></cylinder></geometry></collision>
+        <visual name="v"><pose>0 0 0.012 0 0 0</pose><geometry><cylinder><radius>0.24</radius><length>0.006</length></cylinder></geometry><material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.15 0.15 0.18 1</diffuse></material></visual>
+      </link>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="hb">
+          <waypoint><time>0.0</time><pose>16.8  2.6 0.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>8.0</time><pose>16.8 -2.6 0.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>9.0</time><pose>16.8 -2.6 0.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>17.0</time><pose>16.8  2.6 0.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>18.0</time><pose>16.8  2.6 0.0 0 0 -1.5708</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+
+    <!-- Pedestrian 3: North Crosswalk (y = 6.8, x = 7.3 <-> 12.7) -->
+    <actor name="ped_north_3">
+      <skin><filename>file://media/models/walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>file://media/models/walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="walking">
+          <waypoint><time>0.0</time><pose>7.3  6.8 0.0 0 0 0.0</pose></waypoint>
+          <waypoint><time>8.0</time><pose>12.7 6.8 0.0 0 0 0.0</pose></waypoint>
+          <waypoint><time>9.0</time><pose>12.7 6.8 0.0 0 0 3.1416</pose></waypoint>
+          <waypoint><time>17.0</time><pose>7.3  6.8 0.0 0 0 3.1416</pose></waypoint>
+          <waypoint><time>18.0</time><pose>7.3  6.8 0.0 0 0 0.0</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+    <actor name="ped_north_3_hitbox">
+      <link name="hitbox">
+        <collision name="c"><pose>0 0 0.85 0 0 0</pose><geometry><cylinder><radius>0.24</radius><length>1.65</length></cylinder></geometry></collision>
+        <visual name="v"><pose>0 0 0.012 0 0 0</pose><geometry><cylinder><radius>0.24</radius><length>0.006</length></cylinder></geometry><material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.15 0.15 0.18 1</diffuse></material></visual>
+      </link>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="hb">
+          <waypoint><time>0.0</time><pose>7.3  6.8 0.0 0 0 0.0</pose></waypoint>
+          <waypoint><time>8.0</time><pose>12.7 6.8 0.0 0 0 0.0</pose></waypoint>
+          <waypoint><time>9.0</time><pose>12.7 6.8 0.0 0 0 3.1416</pose></waypoint>
+          <waypoint><time>17.0</time><pose>7.3  6.8 0.0 0 0 3.1416</pose></waypoint>
+          <waypoint><time>18.0</time><pose>7.3  6.8 0.0 0 0 0.0</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+
+    <!-- Pedestrian 4: South Crosswalk (y = -6.8, x = 12.7 <-> 7.3) -->
+    <actor name="ped_south_4">
+      <skin><filename>file://media/models/walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>file://media/models/walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="walking">
+          <waypoint><time>0.0</time><pose>12.7 -6.8 0.0 0 0 3.1416</pose></waypoint>
+          <waypoint><time>8.0</time><pose>7.3  -6.8 0.0 0 0 3.1416</pose></waypoint>
+          <waypoint><time>9.0</time><pose>7.3  -6.8 0.0 0 0 0.0</pose></waypoint>
+          <waypoint><time>17.0</time><pose>12.7 -6.8 0.0 0 0 0.0</pose></waypoint>
+          <waypoint><time>18.0</time><pose>12.7 -6.8 0.0 0 0 3.1416</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+    <actor name="ped_south_4_hitbox">
+      <link name="hitbox">
+        <collision name="c"><pose>0 0 0.85 0 0 0</pose><geometry><cylinder><radius>0.24</radius><length>1.65</length></cylinder></geometry></collision>
+        <visual name="v"><pose>0 0 0.012 0 0 0</pose><geometry><cylinder><radius>0.24</radius><length>0.006</length></cylinder></geometry><material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.15 0.15 0.18 1</diffuse></material></visual>
+      </link>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="hb">
+          <waypoint><time>0.0</time><pose>12.7 -6.8 0.0 0 0 3.1416</pose></waypoint>
+          <waypoint><time>8.0</time><pose>7.3  -6.8 0.0 0 0 3.1416</pose></waypoint>
+          <waypoint><time>9.0</time><pose>7.3  -6.8 0.0 0 0 0.0</pose></waypoint>
+          <waypoint><time>17.0</time><pose>12.7 -6.8 0.0 0 0 0.0</pose></waypoint>
+          <waypoint><time>18.0</time><pose>12.7 -6.8 0.0 0 0 3.1416</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+
+    <!-- Pedestrian 5: Strolling along Mini Park Sidewalk Promenade (z = 0.24m) -->
+    <actor name="ped_park_5">
+      <skin><filename>file://media/models/walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>file://media/models/walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <script>
+        <loop>true</loop><auto_start>true</auto_start>
+        <trajectory id="0" type="walking">
+          <waypoint><time>0.0</time><pose>16.8 4.2 0.24 0 0 0.0</pose></waypoint>
+          <waypoint><time>12.0</time><pose>28.0 4.2 0.24 0 0 0.0</pose></waypoint>
+          <waypoint><time>13.0</time><pose>28.0 4.2 0.24 0 0 3.1416</pose></waypoint>
+          <waypoint><time>25.0</time><pose>16.8 4.2 0.24 0 0 3.1416</pose></waypoint>
+          <waypoint><time>26.0</time><pose>16.8 4.2 0.24 0 0 0.0</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+
+    <!-- =================================================================== -->
+    <!-- 8. PANORAMIC METROPOLIS CAMERA OVERVIEW                             -->
+    <!-- =================================================================== -->
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <pose>-7.8 0.0 8.5 0.0 0.52 0.0</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+
+  </world>
+</sdf>

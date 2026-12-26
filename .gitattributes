@@ -1,0 +1,14 @@
+# Force LF Unix line endings on scripts & ROS 2 assets so Linux/Docker shebangs never break
+*.sh text eol=lf
+*.py text eol=lf
+*.xml text eol=lf
+*.xacro text eol=lf
+*.world text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+Dockerfile text eol=lf
+*.md text eol=lf
+
+# Binary images
+*.png binary
+*.jpg binary
