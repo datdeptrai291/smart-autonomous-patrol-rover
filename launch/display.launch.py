@@ -121,7 +121,14 @@ def generate_launch_description():
         ],
     )
 
-    # 4. Optional FSM Autonomous Controller Node
+    # 4. Optional FSM Autonomous Controller + Headless AI Camera Scanner
+    enable_vision_headless = LaunchConfiguration('enable_vision_headless')
+    declare_vision_headless = DeclareLaunchArgument(
+        'enable_vision_headless',
+        default_value='false',
+        description='Launch headless camera_scanner.py inside display.launch.py (set false when launching floating GUI HUD)',
+    )
+
     autopilot_node = Node(
         package=pkg_name,
         executable='obstacle_avoidance.py',
@@ -131,16 +138,28 @@ def generate_launch_description():
         condition=IfCondition(enable_autopilot),
     )
 
+    vision_headless_node = Node(
+        package=pkg_name,
+        executable='camera_scanner.py',
+        name='patrol_camera_scanner',
+        output='screen',
+        arguments=['--headless'],
+        parameters=[{'use_sim_time': use_sim_time}],
+        condition=IfCondition(enable_vision_headless),
+    )
+
     return LaunchDescription(
         [
             declare_use_sim_time,
             declare_gui,
             declare_autopilot,
+            declare_vision_headless,
             disable_online_db,
             set_gazebo_model_path,
             gazebo,
             robot_state_publisher_node,
             spawn_rover_node,
             autopilot_node,
+            vision_headless_node,
         ]
     )

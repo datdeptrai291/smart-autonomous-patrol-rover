@@ -26,11 +26,12 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/models")
   )
 endif()
 
-# Install executable Python nodes (FSM controller + Interactive Speed Controller)
+# Install executable Python nodes (FSM + Waypoint Navigator, AI Camera Scanner, Speed GUI)
 install(
   PROGRAMS
     scripts/obstacle_avoidance.py
     scripts/speed_controller.py
+    scripts/camera_scanner.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

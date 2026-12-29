@@ -1,6 +1,6 @@
 # Smart Autonomous Patrol Rover (ROS 2 Humble & Gazebo Classic 11)
 
-![Live 50x50m Metropolis & Floating Speed Dashboard](docs/images/metropolis_dashboard.png)
+![Live 3-Window 360-LiDAR, Waypoint Route & AI Camera Fusion HUD](docs/images/ai_360_waypoint_3windows.png)
 
 An open-source **Autonomous Urban Patrol Rover** simulation package (`patrol_rover_description`) built on **ROS 2 Humble Hawksbill**, **Gazebo Classic 11**, and **Docker** on Ubuntu Linux.
 
@@ -16,15 +16,19 @@ An open-source **Autonomous Urban Patrol Rover** simulation package (`patrol_rov
 1. **50m × 50m Offline SDF Urban Metropolis (`worlds/patrol_world.world`):**
    - Instant `< 2.0 s` 100% offline startup inside Docker (zero hangs on legacy online model servers, optimized `~13.5 FPS` even on VirtualBox software OpenGL).
    - Central fountain roundabout, 4 radial boulevards, outer ring avenues, high-rise apartments, colorful shophouses, covered bus shelter + transit bus, botanical mini park, active tower-crane construction site, roadwork traffic cones (`0.46 m`), 7 parked vehicles, and **5 dynamic walking pedestrians** (`walk.dae` paired with synchronized ODE collision hitboxes for real-time `/scan` detection).
-2. **Physically Balanced High-Speed Differential-Drive Rover (`urdf/rover.urdf.xacro`):**
+2. **Physically Balanced High-Speed Rover with 360° Planar LiDAR (`urdf/rover.urdf.xacro`):**
    - Analytical inertia macros, high-traction rear drive wheels (`μ = 1.5`, `35 Nm` torque, `8.0` wheel acceleration) + near-zero-friction front spherical caster (`μ = 0.001`).
-   - Recessed **91-ray planar laser scanner** (`[-0.5, +0.5]` rad, `0.05 – 8.0 m` @ `30 Hz`, mounted `8 cm` behind front bumper at `17.5 cm` elevation to eliminate `< min_range` blind-zone penetration while detecting low curbs/cones and pedestrian legs) + front RGB dashcam (`/camera/image_raw`).
-3. **Adaptive High-Speed Finite State Machine (`scripts/obstacle_avoidance.py`):**
-   - 3-state reactive patrol (`FORWARD` $\rightarrow$ `BACKING` $\rightarrow$ `TURNING` + instant `PAUSED` override) across **`0.10 – 2.00 m/s`**.
-   - **Per-ray local-neighborhood `inf`/`NaN` sanitization** + **velocity-adaptive braking envelope** $d_{\text{safe}}(v) = 0.85 + 0.58 \cdot \max(0, v - 0.50)$ + multi-layer corner/odometry anti-stuck recovery.
-4. **Dual-Mode Live Speed & FSM Controller (`scripts/speed_controller.py`):**
-   - **Always-on-Top Tkinter GUI Dashboard** (`+0.15 m/s`, `-0.15 m/s`, `Pause/Resume`, presets `0.4 / 0.65 / 1.2 / 1.8 m/s`, live FSM state & nearest obstacle readout).
-   - **Interactive Terminal Hotkey TUI (`--cli`)** (`W/+`, `S/-`, `Space`, `1-4`) + **ROS 2 Dynamic Parameters** (`patrol_speed`, `paused`).
+   - **Omnidirectional 360° planar LiDAR** (`[-π, +π]` rad, `180` rays, `0.08 – 8.0 m` @ `20 Hz`, roof-mounted at `19.5 cm` elevation to clear the chassis for unobstructed 360° scanning including rear `BACKING` protection, while catching `0.24 m` curbs, `0.46 m` cones, vehicles, and pedestrian legs) + front RGB dashcam (`/camera/image_raw`).
+3. **Hybrid 9-Waypoint Route Navigator & Vision-Fused Adaptive FSM (`scripts/obstacle_avoidance.py`):**
+   - Scheduled **9-Waypoint Grand Urban Patrol Circuit** (`WP1`–`WP9`, marked with glowing cyan asphalt rings) using closed-loop `/odom (x, y, yaw)` heading pursuit blended with local obstacle repulsion (`ROUTE` ↔ `FREE` live toggle).
+   - **Context-Aware Vision + LiDAR Policy:** `YIELD_PED` (*stops & waits politely* when AI Camera + LiDAR detects a crossing pedestrian) vs `BACKING → TURNING` (*reverses with 360° rear-collision guard & bypasses* static walls, cones, vehicles, or dropped boxes) across **`0.10 – 2.00 m/s`**.
+   - **Per-ray local-neighborhood `inf`/`NaN` sanitization** + **velocity-adaptive braking envelope** $d_{\text{safe}}(v) = 0.85 + 0.58 \cdot \max(0, v - 0.50)$ + odometry anti-stuck watchdog.
+4. **AI Camera + 360° LiDAR Sensor Fusion & Snapshot Logger (`scripts/camera_scanner.py`):**
+   - Projects 3D LiDAR obstacle clusters onto 2D `/camera/image_raw` bounding boxes and classifies **`PEDESTRIAN`**, **`CONE`**, **`VEHICLE`**, **`WALL/CURB`**, and **`OBSTACLE`** with exact fused distances in meters + a live **360° Mini-Radar & Waypoint Compass HUD** (`/camera/image_annotated`, `/vision_detection`).
+   - Automatically saves annotated incident PNG snapshots tagged with `/odom (x, y)` coordinates to `/tmp/patrol_snapshots/`.
+5. **Dual-Mode Live Speed, Waypoint & Vision Dashboard (`scripts/speed_controller.py`):**
+   - **Always-on-Top Tkinter GUI Dashboard** (`+0.15 m/s`, `-0.15 m/s`, `Pause/Resume`, presets `0.4 / 0.65 / 1.2 / 1.8 m/s`, `Route/Free` mode toggle `[M]`, `Next Waypoint` `[N]`, live 360° LiDAR & Camera AI readout).
+   - **Interactive Terminal Hotkey TUI (`--cli`)** (`W/+`, `S/-`, `Space`, `1-4`, `M`, `N`).
 
 ---
 

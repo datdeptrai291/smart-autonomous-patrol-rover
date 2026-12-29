@@ -1,139 +1,77 @@
-# Đề Cương Ôn Tập Bảo Vệ, Kịch Bản Demo 3 Cửa Sổ & Phân Chia Chức Năng Mới
+# Đề Cương Ôn Tập Bảo Vệ, Kịch Bản Demo 3 Cửa Sổ & Phân Chia Chức Năng Mới Nhất
 
-**Đề tài:** Smart Autonomous Patrol Rover (ROS 2 Humble & Gazebo Classic 11)  
+**Đề tài:** Smart Autonomous Patrol Rover (ROS 2 Humble & Gazebo Classic 11 — Bản Nâng Cấp Toàn Diện)  
 **Lớp:** `24GIT1` — Trường ĐH CNTT & TT Việt – Hàn (VKU)  
 **Giảng viên hướng dẫn:** TS. Nguyễn Nhật Ân  
 **Thành viên:** Châu Anh Vũ (`24IT311`), Nguyễn Tiến Đạt (`24IT329`), Trần Việt Lộc, Vũ Hải Đăng  
 
 ---
 
-## PHẦN 1: CẢI THIỆN NGAY CHO BUỔI DEMO (0% RỦI RO — KHÔNG SỬA CODE ROBOT)
+## 1. TOÀN BỘ TÍNH NĂNG MỚI ĐÃ ĐƯỢC CẬP NHẬT TRỰC TIẾP TRONG GAZEBO & GITHUB
 
-### 1. Bố cục màn hình "3 Cửa Sổ Đồng Bộ" (Synchronized 3-Window Demo)
-Khi lên bảo vệ, xếp gọn 3 cửa sổ hiển thị cùng lúc trên màn hình Ubuntu:
-1. **Cửa sổ 1 (Bên trái - 60% màn hình): Gazebo 3D (`50m × 50m Metropolis`)** — nhìn toàn cảnh xe tuần tra, chùm tia laser xanh 91 tia và người đi bộ.
-2. **Cửa sổ 2 (Góc trên bên phải): Bảng điều khiển tốc độ & FSM (`speed_controller.py`)** — Always-on-Top, hiển thị trực tiếp `TRẠNG THÁI FSM`, tốc độ thực tế, khoảng cách gần nhất `d_min` và ngưỡng phanh `Safe`.
-3. **Cửa sổ 3 (Góc dưới bên phải): Camera góc nhìn thứ nhất (`rqt_image_view /camera/image_raw`)** — biến camera từ "chỉ gắn cho đủ" thành **màn hình kiểm chứng trực quan góc nhìn của robot theo thời gian thực**.
-
-#### Lệnh mở nhanh Cửa sổ 3 (Camera FPV) trên máy ảo hiện tại:
-- Nếu chạy bằng `./run_simulation.sh` mới nhất: **cả 3 cửa sổ tự động bật lên cùng lúc**.
-- Nếu đang mở sẵn container trên máy ảo (`patrol_robot_env` hoặc `patrol_robot_sim`), chỉ cần mở thêm 1 tab terminal và gõ:
-  ```bash
-  # Thay patrol_robot_env bằng patrol_robot_sim nếu dùng run_simulation.sh
-  docker exec -it -e DISPLAY=$DISPLAY patrol_robot_env bash -c \
-    "source /opt/ros/humble/setup.bash && ros2 run rqt_image_view rqt_image_view /camera/image_raw"
-  ```
-  *(Lưu ý: Nếu trong container cũ chưa cài `rqt_image_view`, chạy 1 lần `docker exec -it patrol_robot_env bash -c "apt-get update && apt-get install -y ros-humble-rqt-image-view"` là dùng được ngay, hoàn toàn không đụng tới code của xe).*
-
-### 2. Kịch bản tương tác trực tiếp trước mặt Giảng viên ("Ăn điểm tuyệt đối")
-- **Bước 1 (Chạy tuần tra chuẩn 0.65 m/s):** Chỉ cho thầy thấy cả 3 cửa sổ đang hoạt động đồng bộ ở `13.5 FPS`.
-- **Bước 2 (Tăng tốc trực tiếp lên 1.2 hoặc 1.8 m/s):** Bấm nút **`Nhanh 1.2`** (hoặc `+ TĂNG TỐC`) trên bảng GUI → chỉ ngay vào thông số **`Safe`** trên GUI tự động giãn từ `0.94 m` lên `1.26 m – 1.60 m` mà không cần khởi động lại node.
-- **Bước 3 (Thả vật cản trực tiếp trước mặt thầy):**
-  - Trên thanh công cụ phía trên của Gazebo, bấm biểu tượng **khối hộp (Insert Box)** rồi thả ngay trước đầu xe khoảng `2–3 m` (hoặc chờ xe tiến sát người đi bộ qua vạch kẻ đường).
-  - Thuyết minh ngay lập tức khi 3 cửa sổ cùng phản ứng:
-    1. **Camera FPV (`/camera/image_raw`):** Thấy khối hộp / người đi bộ tiến sát ngay trước mũi xe.
-    2. **Bảng GUI (`speed_controller.py`):** Khoảng cách `d_min` tụt xuống dưới ngưỡng `Safe`, trạng thái nhảy tức thì **`FORWARD` → `BACKING` → `TURNING`**.
-    3. **Gazebo 3D:** Xe phanh gấp, lùi lại mở góc và xoay sang phía rộng hơn rồi tiếp tục **`FORWARD`**.
-- **Bước 4 (Dừng khẩn cấp):** Bấm **`TẠM DỪNG / TIẾP TỤC (Space)`** → xe đứng im tức thì (`/cmd_vel = 0`), trạng thái hiện `PAUSED`.
+Khi chạy `~/start_gazebo.sh` trên máy ảo (hoặc `./run_simulation.sh` từ GitHub), hệ thống tự động bật **3 Cửa Sổ Đồng Bộ**:
+1. **Cửa sổ 1 (Trái — Gazebo 3D `50m × 50m Metropolis`):**
+   - Robot quét **vòng tròn tia LiDAR `360°` (180 tia, bán kính `8.0 m`)** bảo vệ cả phía trước, hai bên hông và phía sau khi lùi (`BACKING`).
+   - Trên mặt đường nhựa có **9 vòng tròn Waypoint phát sáng màu xanh ngọc (`WP1` → `WP9`)** dẫn đường qua khắp 4 khu phố, vòng xoay đài phun nước và 4 vạch qua đường.
+2. **Cửa sổ 2 (Góc trên phải — `speed_controller.py`):**
+   - Hiển thị trực tiếp: `TRẠNG THÁI FSM` (`FORWARD`, `YIELD_PED`, `BACKING`, `TURNING`, `PAUSED`), khoảng cách `360 LiDAR` (Trước / Trái / Phải / **Sau**), tiến độ **Lộ trình `WP1..WP9`**, và kết quả **`Camera AI` + số ảnh `Snapshots`**.
+   - Các nút bấm trực tiếp: `+ TĂNG TỐC`, `- GIẢM TỐC`, `TẠM DỪNG (Space)`, 4 mức `0.4 / 0.65 / 1.2 / 1.8 m/s`, **`CHẾ ĐỘ: DÒ ĐƯỜNG WP / TỰ DO (Phím M)`**, và **`CHUYỂN WP TIẾP >> (Phím N)`**.
+3. **Cửa sổ 3 (Góc dưới phải — `camera_scanner.py` AI Camera + 360° LiDAR Fusion HUD):**
+   - Hợp nhất cảm biến (**Camera + LiDAR Sensor Fusion**): chiếu các cụm tia LiDAR 3D lên khung hình `/camera/image_raw` và dùng OpenCV phân loại trực tiếp kèm khoảng cách mét:
+     - **`PEDESTRIAN [YIELD]`** (Khung đỏ hồng — Người đi bộ): Xe tự động chuyển sang **`YIELD_PED` (dừng hẳn nhường đường chờ người đi qua)**!
+     - **`CONE`** (Khung cam — Cọc tiêu/rào chắn công trường).
+     - **`VEHICLE`** (Khung xanh lam — Xe buýt, taxi, sedan, xe tải).
+     - **`OBSTACLE`** (Khung xanh lá — Khối hộp Box thầy thả xuống hoặc vật cản tĩnh): Xe tự động **`BACKING` → `TURNING`** lách qua rồi quay lại bám tiếp điểm **Waypoint**!
+   - Góc dưới phải khung hình camera có **Mini-Radar `360 LIDAR`** kèm mũi tên chỉ hướng tới Waypoint tiếp theo.
+   - **Tự động chụp ảnh sự cố (`Incident Snapshots`):** Lưu file `.png` có vẽ khung nhận diện + tọa độ `/odom (x, y)` vào `/tmp/patrol_snapshots/` mỗi khi gặp vật cản/người đi bộ ở cự ly gần.
 
 ---
 
-## PHẦN 2: HẠN CHẾ & 4 HƯỚNG PHÁT TRIỂN (ĐÃ ĐƯA VÀO SLIDE 21 ĐỂ CHẶN TRƯỚC CÂU HỎI PHẢN BIỆN)
+## 2. KỊCH BẢN DEMO TRỰC TIẾP TRƯỚC MẶT GIẢNG VIÊN ("GHI ĐIỂM TUYỆT ĐỐI")
 
-Khi trình bày Slide 21 (**Limitations & Future Work**), nhóm chủ động nêu rõ 4 điểm này để giảng viên thấy nhóm nắm rất chắc bản chất kỹ thuật:
-
-1. **Tích hợp AI nhận diện lên `/camera/image_raw` (`OpenCV / YOLOv8n`):**
-   - *Hiện tại:* Camera mới đóng vai trò giám sát FPV trực quan (`640×480 @ 15 Hz`), chưa phân loại ngữ nghĩa vật cản.
-   - *Hướng nâng cấp:* Viết thêm 1 node ROS 2 subscribe `/camera/image_raw` chạy `YOLOv8n` phân loại người đi bộ, xe cộ, rào chắn, biển báo → tách biệt hành vi thông minh: **gặp người đi bộ thì dừng hẳn chờ đi qua**, còn **gặp tường/xe đỗ tĩnh thì lùi và lách qua**.
-2. **Hợp nhất cảm biến (`Sensor Fusion: Camera + LiDAR`):**
-   - *Hiện tại:* `/camera/image_raw` và `/scan` hoạt động độc lập.
-   - *Hướng nâng cấp:* Hiệu chuẩn ngoại tham số (extrinsic calibration) để chiếu bounding box 2D từ Camera sang góc tia của LiDAR `/scan` → vừa biết chính xác **đó là vật thể gì**, vừa biết **cách bao xa tính bằng mét**.
-3. **Tuần tra theo lộ trình cố định (`SLAM + Nav2`):**
-   - *Hiện tại:* FSM 3 trạng thái là điều hướng phản xạ cục bộ (reactive patrol), chưa lưu bản đồ hay đi theo tuyến cố định.
-   - *Hướng nâng cấp:* Kết hợp `slam_toolbox` dựng bản đồ lưới chiếm chỗ 2D (Occupancy Grid) cho thành phố `50m × 50m` và dùng `Nav2` thiết lập lộ trình tuần tra qua danh sách các điểm chốt (`waypoints`) định sẵn.
-4. **Nâng cấp LiDAR 360° & Cảnh báo sự cố tự động (Snapshot + Pose Logging):**
-   - *Hiện tại:* Cảm biến tia quét góc `[-0.5, +0.5]` rad (`~57.3°` phía trước) nên còn điểm mù hai bên hông và phía sau khi xe lùi (`BACKING`).
-   - *Hướng nâng cấp:* Mở rộng góc quét lên **`360°`** (đúng chuẩn `RPLiDAR A1M8` thực tế) để kiểm soát an toàn cả khi lùi; đồng thời tự động chụp ảnh snapshot từ `/camera/image_raw` gắn kèm tọa độ `/odom (x, y, θ)` lưu vào nhật ký tuần tra khi phát hiện sự cố.
+1. **Màn 1 — Dò đường Waypoint & Radar 360°:** Chỉ cho thầy thấy các vòng tròn xanh ngọc `WP1..WP9` dưới mặt đường, mũi tên dẫn hướng trên Mini-Radar và dòng `Lộ trình: WP...` giảm dần khoảng cách rồi tự chuyển sang Waypoint kế tiếp.
+2. **Màn 2 — Phân biệt thông minh Người đi bộ vs Khối hộp tĩnh:**
+   - Khi xe gặp người đi bộ ở vạch kẻ đường: cửa sổ AI Camera đóng khung đỏ **`PEDESTRIAN [YIELD]`**, bảng GUI hiện **`YIELD_PED`** (xe dừng lịch sự chờ người đi qua).
+   - Dùng thanh công cụ Gazebo **thả 1 khối hộp (Box)** ngay trước mũi xe: cửa sổ AI Camera lập tức đóng khung xanh **`OBSTACLE 1.4m`**, tự chụp **Snapshot** (`Snapshots` tăng lên +1), và xe kích hoạt **`BACKING` (có LiDAR sau canh chừng) → `TURNING`** để lách qua khối hộp rồi tự bẻ lái quay về điểm **Waypoint**!
+3. **Màn 3 — Đổi tốc độ & Đổi chế độ trực tiếp:** Bấm `Nhanh 1.2` / `Turbo 1.8` (ngưỡng `Safe` tự giãn từ `0.94 m` lên `1.60 m`), bấm phím `M` đổi giữa `DÒ ĐƯỜNG WP` ↔ `TỰ DO`, bấm `Space` dừng khẩn cấp.
 
 ---
 
-## PHẦN 3: PHÂN CHIA LẠI CHỨC NĂNG, KIẾN THỨC CẦN HỌC & VAI TRÒ DEMO CHO 4 THÀNH VIÊN (MỚI NHẤT — ĐỀU 25%/NGƯỜI)
+## 3. PHÂN CHIA LẠI CHỨC NĂNG CHO 4 THÀNH VIÊN (MỚI NHẤT — ĐỀU 25%/NGƯỜI)
 
-Bảng phân công mới này đã được **cập nhật lại hoàn toàn từ bản cũ**, đồng bộ với:
-- Bộ **22 Slide mới nhất** (Slide 1 → 22, **Châu Anh Vũ mở đầu**),
-- **Mã nguồn thực tế** đã push trên GitHub,
-- **Màn Demo 3 cửa sổ đồng bộ** & **4 Hướng phát triển**.
+### Người 1: Châu Anh Vũ (`24IT311`) – Tổng quan hệ thống, Docker & Kiến trúc 4 Node ROS 2
+- **Slide:** **Slide 1 → 5** (Mở đầu, Bài toán, Mục tiêu, Tổng quan linh kiện, Kiến trúc `Sense – Plan – Act`).
+- **Chức năng phụ trách:**
+  - Đóng gói Docker (`Dockerfile`, `run_simulation.sh`), xuất đồ họa X11 (`LIBGL_ALWAYS_SOFTWARE=1`) và chạy offline 100%.
+  - Kiến trúc giao tiếp 4 thành phần: **Gazebo Plugins** (`/scan` 360°, `/camera/image_raw`, `/odom`, `/tf`) → **`camera_scanner.py`** (`/vision_detection`, `/camera/image_annotated`) → **`obstacle_avoidance.py`** (`/cmd_vel`, `/patrol_status`) ↔ **`speed_controller.py`** (`/patrol_speed_cmd`).
+- **Cần nắm:** Sơ đồ kiến trúc hệ thống, cấu trúc `CMakeLists.txt`, `display.launch.py`, cách khởi chạy 1 lệnh `./run_simulation.sh`.
+- **Demo:** Bật hệ thống 3 cửa sổ đồng bộ và giới thiệu luồng dữ liệu tổng thể giữa 3 cửa sổ.
 
----
+### Người 2: Nguyễn Tiến Đạt (`24IT329`) – Mô hình URDF, LiDAR 360° & Phần cứng Sim-to-Real
+- **Slide:** **Slide 6 → 11** (Raspberry Pi 4B, ESP32, Kiểm toán GPS, RPLiDAR A1M8 360°, Camera RGB, Động cơ `JGA25-370 + BTS7960`).
+- **Chức năng phụ trách:**
+  - Thiết kế vật lý xe vi sai `urdf/rover.urdf.xacro` (`4.5 kg`, mô-men `35 Nm`, bánh caster `μ = 0.001`, cây `TF2`).
+  - Nâng cấp cảm biến **LiDAR `360°` (180 tia, `[-π, +π]` rad, `8.0 m`)** đặt trên trụ nóc cao `0.195 m` (cao hơn mui xe `0.16 m` để quét trọn 360° không bị thân xe che, nhưng thấp hơn vỉa hè `0.24 m` và cọc tiêu `0.46 m`) + Camera RGB góc `80°`.
+  - Kiểm toán phụ kiện ngoài đời: `GPS` giữ làm tùy chọn mở rộng; bổ sung mạch hạ áp `Buck LM2596/XL4015 5V–5A`, `IMU MPU6050/BNO055`, `Pin 3S LiPo + Cầu chì 10A + E-Stop`.
+- **Cần nắm:** File `rover.urdf.xacro`, thông số LiDAR 360° & Camera, sơ đồ ánh xạ sang Raspberry Pi 4B + ESP32.
+- **Demo:** Giải thích vòng tia LiDAR 360° trên Gazebo (đặc biệt chỉ số `Sau: ...m` bảo vệ khi xe lùi) và góc nhìn Camera.
 
-### NGƯỜI 1: CHÂU ANH VŨ (`24IT311`) — Kiến Trúc Hệ Thống, Docker & Luồng Giao Tiếp ROS 2
-- **Slide thuyết trình:** **Slide 1 → 5** (Mở đầu, Bài toán tuần tra, 6 Mục tiêu, Tổng quan linh kiện, Kiến trúc tổng thể `Sense – Plan – Act`).
-- **Chức năng hệ thống phụ trách:**
-  - Môi trường ảo hóa Ubuntu + đóng gói Docker (`docker/Dockerfile`, `run_simulation.sh`), cơ chế xuất đồ họa X11 & OpenGL phần mềm (`LIBGL_ALWAYS_SOFTWARE=1`) và chạy offline 100% (`GAZEBO_MODEL_DATABASE_URI=""`).
-  - Cấu trúc package chuẩn `ament_cmake` (`package.xml`, `CMakeLists.txt`, `launch/display.launch.py`).
-  - Kiến trúc Node & Topic toàn hệ thống: Gazebo plugins phát `/scan`, `/odom`, `/camera/image_raw`, `/tf` → node `patrol_fsm_controller` xử lý ở `25 Hz` phát `/cmd_vel` và `/patrol_status` ↔ giao tiếp 2 chiều với `patrol_speed_controller` qua `/patrol_speed_cmd`.
-- **Kiến thức cần nắm chắc khi học sáng mai:**
-  - Giải thích được sơ đồ **Sense – Plan – Act** ở Slide 5.
-  - Biết lệnh `ros2 node list`, `ros2 topic list`, và tại sao dùng Docker giúp chạy trên mọi bản Ubuntu (20.04 → 26.04) mà không xung đột ROS 2 Humble.
-- **Thao tác trong buổi Demo:**
-  - Khởi động hệ thống, sắp xếp **3 cửa sổ đồng bộ** (Gazebo 3D + Bảng GUI tốc độ + Camera FPV `rqt_image_view`) lên màn hình và giới thiệu tổng quan toàn bộ hệ thống đang chạy.
-- **Câu hỏi phản biện dễ gặp & cách trả lời:**
-  - *Hỏi:* "Tại sao nhóm chạy ROS 2 Humble trong Docker mà không cài trực tiếp lên máy thật?"
-  - *Đáp:* "ROS 2 Humble yêu cầu nền Ubuntu 22.04 cố định, trong khi máy host của nhóm chạy Ubuntu 26.04 / Windows. Đóng gói Docker kèm X11 forwarding giúp cả nhóm chạy chung 1 lệnh `./run_simulation.sh` giống hệt nhau 100%, không lỗi thư viện và khởi động offline dưới 2 giây."
+### Người 3: Trần Việt Lộc – Thuật toán Dò đường 9 Waypoints, Lọc tia & FSM Thích ứng
+- **Slide:** **Slide 12 → 16** (Mạch nguồn cách ly, `Reactive Patrol Pipeline`, Bộ lọc `inf/NaN`, `Velocity-Adaptive FSM + Waypoint Pursuit`, Bảng điều khiển GUI/CLI).
+- **Chức năng phụ trách:**
+  - Toàn bộ thuật toán trong `scripts/obstacle_avoidance.py`:
+    - Bộ lọc `sanitize_scan()` xử lý `+inf`/`NaN` theo lân cận cho mảng 180 tia 360° + tách 4 vùng (Trước / Trái / Phải / **Sau**).
+    - **Kĩ năng dò đường 9 Waypoints (`WP1..WP9`):** Tính góc lệch `wp_heading_err` từ `/odom (x, y, yaw)` để lái mượt về điểm chốt, kết hợp cửa sổ `bypass` sau khi né vật cản và tự chuyển điểm nếu bị chặn quá `24 s`.
+    - **FSM thông minh phân biệt đối tượng:** `YIELD_PED` (dừng chờ người đi bộ từ `/vision_detection`) vs `BACKING` (có khóa bảo vệ va chạm sau `min_rear <= 0.48 m`) → `TURNING` + luật phanh `d_safe(v)` + Watchdog chống kẹt `/odom`.
+- **Cần nắm:** File `scripts/obstacle_avoidance.py` (`sanitize_scan`, `odom_callback` dò đường Waypoint, 4 trạng thái `FORWARD / YIELD_PED / BACKING / TURNING`).
+- **Demo:** Thả khối hộp **Box** trước đầu xe và bấm nút `CHẾ ĐỘ: DÒ ĐƯỜNG WP (M)` / `CHUYỂN WP TIẾP (N)` để chứng minh xe vừa biết lách hộp vừa tự quay lại đúng lộ trình Waypoint.
 
----
-
-### NGƯỜI 2: NGUYỄN TIẾN ĐẠT (`24IT329`) — Mô Hình Hóa Robot (URDF), Cảm Biến & Đối Chiếu Phần Cứng Thực Tế
-- **Slide thuyết trình:** **Slide 6 → 11** (Raspberry Pi 4B, ESP32-WROOM-32, Kiểm toán GPS, RPLiDAR A1M8, Camera RGB, Truyền động `JGA25-370 + BTS7960`).
-- **Chức năng hệ thống phụ trách:**
-  - Mô hình vật lý & động học vi sai của robot trong `urdf/rover.urdf.xacro`: khung `base_link` (`0.40 × 0.30 × 0.12 m`, nặng `4.5 kg`), 2 bánh chủ động phía sau (`R = 0.08 m`, khoảng cách 2 bánh `L = 0.34 m`, ma sát `μ = 1.5`, mô-men `35 Nm`), bánh tự lựa caster phía trước (`μ = 0.001`) giúp quay tại chỗ mượt và không bị bốc đầu ở `2.0 m/s`.
-  - Cây tọa độ `TF2` (`odom → base_footprint → base_link → wheels / laser_frame / camera_link`).
-  - Thiết kế đặt cảm biến chống điểm mù cơ khí: `laser_frame` đặt tại `x = +0.12 m` (lùi `8 cm` sau cản trước `> 0.05 m range_min`) ở độ cao `0.175 m` (bắt được cả vỉa hè `0.24 m`, cọc tiêu `0.46 m` và chân người đi bộ); Camera RGB `640×480 @ 15 Hz` góc rộng `80°`.
-  - Đối chiếu linh kiện Sim-to-Real: chỉ rõ linh kiện nào **dư** trong bản mô phỏng (`GPS NEO-M8N` chưa dùng, để mở rộng ngoài trời) và linh kiện nào **cần bổ sung ngoài đời** (`Buck 5V–5A LM2596/XL4015`, `IMU MPU6050/BNO055`, `Pin 3S LiPo + Cầu chì 10A + E-Stop`).
-- **Kiến thức cần nắm chắc khi học sáng mai:**
-  - Thông số vật lý trong `urdf/rover.urdf.xacro`, plugin `libgazebo_ros_diff_drive.so`, `libgazebo_ros_ray_sensor.so`, `libgazebo_ros_camera.so`.
-  - Giải thích được vì sao phải lùi cảm biến laser vào trong mũi xe `8 cm`.
-- **Thao tác trong buổi Demo:**
-  - Chỉ trực tiếp vào cửa sổ **Camera FPV (`rqt_image_view /camera/image_raw`)** và chùm tia xanh LiDAR trong Gazebo để chứng minh vị trí lắp cảm biến giúp xe nhìn rõ cả cọc tiêu thấp lẫn người đi bộ phía trước.
-- **Câu hỏi phản biện dễ gặp & cách trả lời:**
-  - *Hỏi:* "Nếu mang code này xuống xe thật dùng Raspberry Pi 4 và RPLiDAR A1M8 thì phải sửa những gì?"
-  - *Đáp:* "Node thuật toán `obstacle_avoidance.py` và `speed_controller.py` giữ nguyên 100% vì đều giao tiếp qua chuẩn `/scan`, `/odom` và `/cmd_vel`. Chỉ cần thay 2 plugin mô phỏng của Gazebo bằng driver `rplidar_ros` cho LiDAR thật và node `micro-ROS` trên ESP32 đọc encoder điều khiển PID động cơ."
-
----
-
-### NGƯỜI 3: TRẦN VIỆT LỘC — Thuật Toán Lọc Tia `inf`/`NaN` & Máy Trạng Thái Hữu Hạn Thích Ứng (Adaptive FSM)
-- **Slide thuyết trình:** **Slide 12 → 16** (Mạch nguồn cách ly 2 nhánh, Reactive Patrol Pipeline, Bộ lọc `Per-Ray inf/NaN Sanitization`, `Velocity-Adaptive 3-State FSM`, và `Live Speed Controller` kết nối FSM).
-- **Chức năng hệ thống phụ trách:**
-  - Toàn bộ luồng xử lý trong `scripts/obstacle_avoidance.py` (vòng lặp điều khiển `25 Hz`):
-    1. **Bộ lọc `sanitize_scan()`:** Giải quyết lỗi kinh điển của Gazebo khi tia laser trả về `+inf` ở cả 2 trường hợp trái ngược (đường trống `> 8.0 m` VÀ chạm sát tường `< 0.05 m`). Thuật toán kiểm tra cửa sổ lân cận `[i-4 .. i+4]`: nếu các tia cạnh đó `< 0.90 m` thì ép tia `inf` về `0.0 m` (báo chạm vật cản ngay lập tức); ngược lại gán `8.0 m` (đường thoáng).
-    2. **Phân tích 3 vùng (Sector Analysis):** Chia 91 tia (`[-0.5, +0.5]` rad) thành 3 vùng Phải / Giữa / Trái để tìm `d_min` và chọn hướng rẽ có khoảng trống trung bình lớn hơn (`avg_left` vs `avg_right`).
-    3. **FSM 3 trạng thái + Luật phanh thích ứng:** `FORWARD → BACKING → TURNING` (+ `PAUSED`), công thức khoảng cách an toàn tự giãn theo tốc độ: `d_safe(v) = 0.85 + 0.58 * max(0, v - 0.50)`.
-    4. **Cơ chế chống kẹt kép:** Khóa hướng rẽ ở góc hẹp (Corner Lock) + Watchdog theo dõi `/odom` (nếu đi `FORWARD` mà sau `2.5 s` dịch chuyển `< 0.08 m` thì tự cưỡng bức lùi và quay thoát kẹt).
-- **Kiến thức cần nắm chắc khi học sáng mai:**
-  - Đọc kỹ hàm `sanitize_scan()` và vòng lặp chuyển trạng thái `FORWARD / BACKING / TURNING` trong `scripts/obstacle_avoidance.py`.
-  - Nhớ công thức `d_safe(v)` (ví dụ ở `0.50 m/s` là `0.85 m`, lên `1.40 m/s` tự tăng lên `1.37 m`).
-- **Thao tác trong buổi Demo:**
-  - Thực hiện màn **thả khối hộp (Box) từ thanh công cụ Gazebo ngay trước đầu xe** và thuyết minh trực tiếp sự thay đổi đồng bộ trên cả 3 cửa sổ: Camera thấy hộp → `d_min < Safe` → FSM nhảy `FORWARD → BACKING → TURNING` → xe lùi và rẽ thoát mượt mà.
-- **Câu hỏi phản biện dễ gặp & cách trả lời:**
-  - *Hỏi:* "Nếu xe đi vào góc chữ V hoặc kẹt vào gờ vỉa hè mà tia laser phía trước không thấy nhưng bánh xe bị kẹt thì sao?"
-  - *Đáp:* "Nhóm đã cài sẵn bộ Anti-Stuck Watchdog dựa trên `/odom`: cứ mỗi `2.5 giây` đang ở trạng thái `FORWARD`, nếu quãng đường thực tế xe dịch chuyển nhỏ hơn `0.08 m`, FSM lập tức hiểu xe bị kẹt cơ học và tự động chuyển sang `BACKING` rồi `TURNING` kèm khóa hướng quay (Corner Lock) để không bị lắc qua lại."
-
----
-
-### NGƯỜI 4: VŨ HẢI ĐĂNG — Điều Khiển Tốc Độ Thời Gian Thực, Bản Đồ Đô Thị 50×50m, Vật Cản Động & Hướng Phát Triển
-- **Slide thuyết trình:** **Slide 17 → 21** (+ cùng cả nhóm chốt **Slide 22 Thank You**) (`Reactive Patrol End-to-End`, Bản đồ `50m × 50m Urban Metropolis`, `Dual-Actor Pedestrians`, Kết quả thực nghiệm & Demo 3 cửa sổ `9/9 PASS`, và **`Limitations & Future Work`**).
-- **Chức năng hệ thống phụ trách:**
-  - Node giao diện điều khiển tốc độ kép `scripts/speed_controller.py`:
-    - Bảng **Tkinter GUI nổi** và chế độ **Phím nóng Terminal (`--cli`)**: tăng/giảm `±0.15 m/s` trong dải `0.10 – 2.00 m/s`, 4 mức preset (`0.40 / 0.65 / 1.20 / 1.80 m/s`), nút dừng khẩn cấp `Pause/Resume (Space)`.
-    - Giao tiếp JSON qua `/patrol_speed_cmd`, ROS 2 Dynamic Parameters (`patrol_speed`, `paused`) và đọc telemetry `10 Hz` từ `/patrol_status`.
-  - Thế giới đô thị `worlds/patrol_world.world` (`50m × 50m` thuần SDF 1.6 chạy offline `~13.5 FPS`): vòng xoay đài phun nước, 4 phân khu, 7 xe đỗ, cọc tiêu công trường `0.46 m`.
-  - Kỹ thuật **Dual-Actor ODE Hitbox** cho 5 người đi bộ động: giải quyết việc `<actor>` hoạt ảnh `walk.dae` trong Gazebo 11 không có khối va chạm vật lý (tia LiDAR bắn xuyên qua) bằng cách ghép cặp đồng bộ từng người đi bộ với một khối trụ hitbox `ped_*_hitbox` trùng khít tọa độ và thời gian.
-  - Trình bày **4 Hạn chế & Hướng phát triển** ở Slide 21 (`YOLOv8n` trên `/camera/image_raw`, `Camera + LiDAR Fusion`, `SLAM + Nav2`, và `LiDAR 360° + Snapshot sự cố`).
-- **Kiến thức cần nắm chắc khi học sáng mai:**
-  - Cơ chế truyền lệnh tốc độ trong `scripts/speed_controller.py` và cấu trúc `<actor>` + `ped_*_hitbox` trong `worlds/patrol_world.world`.
-  - Thuộc chắc 4 ý ở Slide 21 (**Limitations & Future Work**) để chốt bài thuyết trình thật đanh thép.
-- **Thao tác trong buổi Demo:**
-  - Trực tiếp thao tác trên **Bảng GUI tốc độ** (hoặc phím nóng `--cli`): bấm chuyển các mức tốc độ `0.4 → 0.65 → 1.2 → 1.8 m/s`, bấm `Pause / Resume`, và dẫn xe tới vạch qua đường có **người đi bộ đang bước qua** để chứng minh LiDAR bắt trúng hitbox người đi bộ động và Camera FPV ghi nhận trực tiếp.
-- **Câu hỏi phản biện dễ gặp & cách trả lời:**
-  - *Hỏi:* "Hiện tại xe gặp người đi bộ và gặp bức tường thì phản ứng giống hay khác nhau? Làm sao cải thiện?"
-  - *Đáp:* "Hiện tại ở tầng phản xạ LiDAR, cả hai đều kích hoạt FSM tránh va chạm an toàn. Đây chính là lý do nhóm đã đặt sẵn `/camera/image_raw` và đề xuất hướng phát triển số 1 & 2 ở Slide 21: tích hợp node `YOLOv8n` kết hợp khoảng cách từ `/scan` để khi nhận diện là *người đi bộ* thì xe dừng hẳn nhường đường chờ họ đi qua, còn khi là *vật cản tĩnh* thì lùi và đánh lái vượt qua."
+### Người 4: Vũ Hải Đăng – Quét Camera AI + LiDAR Fusion, Thế giới 50×50m & Hướng phát triển
+- **Slide:** **Slide 17 → 21** (+ chốt **Slide 22**) (`End-to-End Pipeline`, Bản đồ `50m × 50m Metropolis`, `Dual-Actor Pedestrians`, Thực nghiệm 3 cửa sổ & `Limitations & Future Work`).
+- **Chức năng phụ trách:**
+  - Node thị giác & hợp nhất cảm biến `scripts/camera_scanner.py`:
+    - Gom cụm vật cản 3D từ `/scan` và chiếu lên ảnh 2D `/camera/image_raw` bằng mô hình pinhole (`fx = 381.3 px`).
+    - Phân loại OpenCV HSV + kích thước vật lý + vận tốc thành `PEDESTRIAN`, `CONE`, `VEHICLE`, `WALL/CURB`, `OBSTACLE`; vẽ HUD + **Mini-Radar 360°** và tự lưu ảnh sự cố vào `/tmp/patrol_snapshots/`.
+  - Giao diện `scripts/speed_controller.py`, bản đồ đô thị `worlds/patrol_world.world` (9 vòng Waypoint phát sáng + 5 người đi bộ **Dual-Actor ODE Hitbox**) và trình bày **Slide 21 (Hướng phát triển lên YOLOv8-TensorRT, RGB-D + IMU EKF, SLAM `slam_toolbox` + `Nav2`, và ráp xe thực tế)**.
+- **Cần nắm:** File `scripts/camera_scanner.py`, cơ chế `Dual-Actor Hitbox` trong `patrol_world.world`, và 4 hướng phát triển nâng cao ở Slide 21.
+- **Demo:** Thuyết minh cửa sổ **AI Camera + 360 LiDAR Fusion HUD** (chỉ rõ khung nhận diện `CONE`, `VEHICLE`, `PEDESTRIAN [YIELD]`, Mini-Radar 360° và ảnh Snapshot đã lưu), đồng thời thay đổi tốc độ `0.4 → 1.8 m/s` trên bảng GUI.
