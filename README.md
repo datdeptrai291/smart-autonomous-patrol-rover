@@ -70,7 +70,20 @@ chmod +x run_simulation.sh
 ./run_simulation.sh
 ```
 
-Within seconds, both the **3D Gazebo 50m × 50m Metropolis** and the **Floating Speed & FSM Control Panel** will pop up on your Ubuntu desktop!
+Within seconds, **all 3 synchronized live demo windows** will pop up on your Ubuntu desktop:
+1. **3D Gazebo 50m × 50m Metropolis** (third-person world view + 91-ray laser fan)
+2. **Floating Speed & FSM Control Panel** (real-time `d_min`, `safe_dist`, speed & `FORWARD → BACKING → TURNING` state)
+3. **Live FPV Camera Feed (`rqt_image_view /camera/image_raw`)** (first-person onboard view of pedestrians & obstacles)
+
+> **Interactive Defense Tip:** Drop a **Box** from the Gazebo top toolbar directly in front of the rover (or wait at a pedestrian crosswalk) to watch all 3 windows react simultaneously in real time!
+
+---
+
+## Project Documentation & Presentation Slides
+
+- **Presentation Slides (`.pptx` & `.pdf`):** [`docs/slides/`](docs/slides/)
+- **Final Technical Report (`.pdf` & `.docx`):** [`docs/report/`](docs/report/)
+- **Team Roles, 3-Window Live Demo & Defense Q&A Guide (Vietnamese):** [`docs/DEFENSE_STUDY_GUIDE_VI.md`](docs/DEFENSE_STUDY_GUIDE_VI.md)
 
 ---
 
@@ -123,6 +136,11 @@ source ~/patrol_ws/install/setup.bash
 
   # Mode 2: Terminal Hotkey Dashboard (W/+, S/-, Space, 1-4)
   ros2 run patrol_rover_description speed_controller.py --cli
+  ```
+- **Terminal 4 (Optional — Recommended for Live 3-Window Defense Demo) — Open FPV Camera Stream:**
+  ```bash
+  source /opt/ros/humble/setup.bash
+  ros2 run rqt_image_view rqt_image_view /camera/image_raw
   ```
 
 ---

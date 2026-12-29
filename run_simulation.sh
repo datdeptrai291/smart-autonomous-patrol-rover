@@ -43,6 +43,7 @@ docker exec "$CONTAINER_NAME" bash -c '
     pkill -9 gzclient 2>/dev/null || true
     pkill -9 -f "[o]bstacle_avoidance" 2>/dev/null || true
     pkill -9 -f "[s]peed_controller" 2>/dev/null || true
+    pkill -9 -f "[r]qt_image_view" 2>/dev/null || true
     chmod +x /root/patrol_ws/src/patrol_rover_description/scripts/*.py
     source /opt/ros/humble/setup.bash
     cd /root/patrol_ws
@@ -69,8 +70,22 @@ docker exec -d \
     ros2 run patrol_rover_description speed_controller.py >/tmp/speed_gui.log 2>&1
 '
 
+docker exec -d \
+    -e DISPLAY="${DISPLAY:-:0}" \
+    -e QT_X11_NO_MITSHM=1 \
+    "$CONTAINER_NAME" bash -c '
+    source /opt/ros/humble/setup.bash
+    source /root/patrol_ws/install/setup.bash
+    ros2 run rqt_image_view rqt_image_view /camera/image_raw >/tmp/camera_view.log 2>&1 || true
+'
+
 echo "========================================================================"
-echo "  DONE! Gazebo 50x50m Metropolis + Autonomous Rover + Speed GUI started!"
+echo "  DONE! Synchronized 3-Window Demo Started:"
+echo "    [Window 1] Gazebo 50x50m Urban Metropolis + Autonomous Rover"
+echo "    [Window 2] Floating Speed & FSM Control Dashboard (Tkinter)"
+echo "    [Window 3] Live FPV Camera Feed (rqt_image_view /camera/image_raw)"
+echo "  ----------------------------------------------------------------------"
 echo "  - View FSM logs : docker exec -it $CONTAINER_NAME tail -f /tmp/gazebo_run.log"
+echo "  - Reopen Camera : docker exec -it $CONTAINER_NAME bash -c 'source /opt/ros/humble/setup.bash && ros2 run rqt_image_view rqt_image_view /camera/image_raw'"
 echo "  - CLI Hotkeys   : docker exec -it $CONTAINER_NAME bash -c 'source /opt/ros/humble/setup.bash && source /root/patrol_ws/install/setup.bash && ros2 run patrol_rover_description speed_controller.py --cli'"
 echo "========================================================================"
